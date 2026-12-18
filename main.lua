@@ -28818,6 +28818,7 @@ local function addSlider(ak,al,am,an)
 af[ak]=ah:Slider{
 Flag=ak,Title=al,Desc=am,Step=5,
 Value={Min=70,Max=150,Default=ae[ak]},
+CallbackOnRelease=ak=="MenuScale",
 Callback=an,
 }
 end
@@ -34480,35 +34481,34 @@ end
 
 local am
 local an
-local ao
-local ap=al.Value.Default or al.Value.Min or 0
+local ao=al.Value.Default or al.Value.Min or 0
 
-local aq=ap
-local ar=(ap-(al.Value.Min or 0))/((al.Value.Max or 100)-(al.Value.Min or 0))
+local ap=ao
+local aq=(ao-(al.Value.Min or 0))/((al.Value.Max or 100)-(al.Value.Min or 0))
 
-local as=true
-local at=al.Step%1~=0
+local ar=true
+local as=al.Step%1~=0
 
-local function FormatValue(au)
-if at then
-return tonumber(string.format("%.2f",au))
+local function FormatValue(at)
+if as then
+return tonumber(string.format("%.2f",at))
 end
-return math.floor(au+0.5)
+return math.floor(at+0.5)
 end
 
-local function CalculateValue(au)
-if at then
-return math.floor(au/al.Step+0.5)*al.Step
+local function CalculateValue(at)
+if as then
+return math.floor(at/al.Step+0.5)*al.Step
 else
-return math.floor(au/al.Step+0.5)*al.Step
+return math.floor(at/al.Step+0.5)*al.Step
 end
 end
 
-local au,av
-local aw=32
+local at,au
+local av=32
 if al.Icons then
 if al.Icons.From then
-au=ae.Image(
+at=ae.Image(
 al.Icons.From,
 al.Icons.From,
 0,
@@ -34518,11 +34518,11 @@ true,
 true,
 "SliderIconFrom"
 )
-au.Size=UDim2.new(0,al.IconSize,0,al.IconSize)
-aw=aw+al.IconSize-2
+at.Size=UDim2.new(0,al.IconSize,0,al.IconSize)
+av=av+al.IconSize-2
 end
 if al.Icons.To then
-av=ae.Image(
+au=ae.Image(
 al.Icons.To,
 al.Icons.To,
 0,
@@ -34532,8 +34532,8 @@ true,
 true,
 "SliderIconTo"
 )
-av.Size=UDim2.new(0,al.IconSize,0,al.IconSize)
-aw=aw+al.IconSize-2
+au.Size=UDim2.new(0,al.IconSize,0,al.IconSize)
+av=av+al.IconSize-2
 end
 end
 al.SliderFrame=a.load'T'{
@@ -34552,7 +34552,7 @@ Tags=ak.Tags,
 
 al.UIElements.SliderIcon=ae.NewRoundFrame(99,"Squircle",{
 ImageTransparency=0.95,
-Size=UDim2.new(1,not al.IsTextbox and-aw or(-al.TextBoxWidth-8),0,4),
+Size=UDim2.new(1,not al.IsTextbox and-av or(-al.TextBoxWidth-8),0,4),
 AnchorPoint=Vector2.new(0.5,0.5),
 Position=UDim2.new(0.5,0,0.5,0),
 Name="Frame",
@@ -34562,7 +34562,7 @@ ImageColor3="Text",
 },{
 ae.NewRoundFrame(99,"Squircle",{
 Name="Frame",
-Size=UDim2.new(ar,0,1,0),
+Size=UDim2.new(aq,0,1,0),
 ImageTransparency=0.1,
 ThemeTag={
 ImageColor3="Slider",
@@ -34608,13 +34608,13 @@ HorizontalAlignment=al.Icons
 and(al.Icons.From and(al.Icons.To and"Center"or"Left")or al.Icons.To and"Right")
 or"Center",
 }),
-au,
+at,
 al.UIElements.SliderIcon,
-av,
+au,
 af("TextBox",{
 Size=UDim2.new(0,al.TextBoxWidth,0,0),
 TextXAlignment="Left",
-Text=FormatValue(ap),
+Text=FormatValue(ao),
 ThemeTag={
 TextColor3="Text",
 },
@@ -34628,28 +34628,28 @@ Visible=al.IsTextbox,
 }),
 })
 
-local ax
+local aw
 if al.IsTooltip then
-ax=a.load'S'.New(
-ap,
+aw=a.load'S'.New(
+ao,
 al.UIElements.SliderIcon.Frame.Thumb,
 true,
 "Secondary",
 "Small",
 false
 )
-ax.Container.AnchorPoint=Vector2.new(0.5,1)
-ax.Container.Position=UDim2.new(0.5,0,0,-8)
+aw.Container.AnchorPoint=Vector2.new(0.5,1)
+aw.Container.Position=UDim2.new(0.5,0,0,-8)
 end
 
-function al.Lock(ay)
+function al.Lock(ax)
 al.Locked=true
-as=false
+ar=false
 return al.SliderFrame:Lock(al.LockedTitle)
 end
-function al.Unlock(ay)
+function al.Unlock(ax)
 al.Locked=false
-as=true
+ar=true
 return al.SliderFrame:Unlock()
 end
 
@@ -34658,82 +34658,81 @@ al:Lock()
 end
 
 
-local ay=ak.Tab.UIElements.ContainerFrame
+local ax=ak.Tab.UIElements.ContainerFrame
 
-function al.Set(az,aA,aB)
-if as then
-if
-not al.IsFocusing
-and not ai
-and(
-not aB
-or(
-aB.UserInputType==Enum.UserInputType.MouseButton1
-or aB.UserInputType==Enum.UserInputType.Touch
-)
-)
-then
-if aB then
-am=(aB.UserInputType==Enum.UserInputType.Touch)
-ay.ScrollingEnabled=false
+local function display(ay,az)
+ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(az,0,1,0)}):Play()
+al.UIElements.SliderContainer.TextBox.Text=FormatValue(ay)
+if aw then
+aw.TitleFrame.Text=FormatValue(ay)
+end
+end
+
+local function commit(ay)
+if ay==ap then return end
+ap=ay
+al.Value.Default=FormatValue(ay)
+ae.SafeCallback(al.Callback,al.Value.Default)
+end
+
+local function disconnectDrag()
+if am then
+am:Disconnect()
+am=nil
+end
+if an then
+an:Disconnect()
+an=nil
+end
+end
+ak.WindUI:AddCleanup(disconnectDrag)
+
+function al.Set(ay,az,aA)
+if not ar or al.IsFocusing or ai then return end
+
+local aB,aC=al.Value.Min or 0,al.Value.Max or 100
+if not aA then
+az=math.clamp(az,aB,aC)
+local aD=math.clamp((az-aB)/(aC-aB),0,1)
+az=CalculateValue(aB+aD*(aC-aB))
+if az~=ap then
+display(az,aD)
+commit(az)
+end
+return
+end
+
+local aD=aA.UserInputType==Enum.UserInputType.Touch
+if not aD and aA.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+
+local aE=ax.ScrollingEnabled
+ax.ScrollingEnabled=false
 ai=true
 
-local aC=am and aB.Position.X or ac:GetMouseLocation().X
-local aD=math.clamp(
-(aC-al.UIElements.SliderIcon.AbsolutePosition.X)
-/al.UIElements.SliderIcon.AbsoluteSize.X,
-0,
-1
-)
-aA=CalculateValue(al.Value.Min+aD*(al.Value.Max-al.Value.Min))
-aA=math.clamp(aA,al.Value.Min or 0,al.Value.Max or 100)
-
-if aA~=aq then
-ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(aD,0,1,0)}):Play()
-al.UIElements.SliderContainer.TextBox.Text=FormatValue(aA)
-if ax then
-ax.TitleFrame.Text=FormatValue(aA)
+local aF=al.UIElements.SliderIcon
+local aG=ap
+local function updateDrag()
+if aF.AbsoluteSize.X<=0 then return end
+local aH=aD and aA.Position.X or ac:GetMouseLocation().X
+local aI=math.clamp((aH-aF.AbsolutePosition.X)/aF.AbsoluteSize.X,0,1)
+local aJ=math.clamp(CalculateValue(aB+aI*(aC-aB)),aB,aC)
+if aJ==aG then return end
+aG=aJ
+display(aG,aI)
+if not ak.CallbackOnRelease then
+commit(aG)
 end
-al.Value.Default=FormatValue(aA)
-aq=aA
-ae.SafeCallback(al.Callback,FormatValue(aA))
 end
 
-an=ad.RenderStepped:Connect(function()
-local aE=am and aB.Position.X or ac:GetMouseLocation().X
-local aF=math.clamp(
-(aE-al.UIElements.SliderIcon.AbsolutePosition.X)
-/al.UIElements.SliderIcon.AbsoluteSize.X,
-0,
-1
-)
-aA=CalculateValue(al.Value.Min+aF*(al.Value.Max-al.Value.Min))
+updateDrag()
+am=ad.RenderStepped:Connect(updateDrag)
+an=ac.InputEnded:Connect(function(aH)
+if aH~=aA then return end
+disconnectDrag()
 
-if aA~=aq then
-ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(aF,0,1,0)}):Play()
-al.UIElements.SliderContainer.TextBox.Text=FormatValue(aA)
-if ax then
-ax.TitleFrame.Text=FormatValue(aA)
-end
-al.Value.Default=FormatValue(aA)
-aq=aA
-ae.SafeCallback(al.Callback,FormatValue(aA))
-end
-end)
-
-
-ao=ac.InputEnded:Connect(function(aE)
-if
-(
-aE.UserInputType==Enum.UserInputType.MouseButton1
-or aE.UserInputType==Enum.UserInputType.Touch
-)and aB==aE
-then
-an:Disconnect()
-ao:Disconnect()
+if ak.CallbackOnRelease then updateDrag()end
 ai=false
-ay.ScrollingEnabled=true
-
+ax.ScrollingEnabled=aE
 ak.WindUI.CurrentInput=nil
 
 if ak.Window.NewElements then
@@ -34747,89 +34746,68 @@ ak.Window.NewElements and(al.ThumbSize+4)or(al.ThumbSize+2)
 ),
 },Enum.EasingStyle.Quint,Enum.EasingDirection.InOut):Play()
 end
-if ax then
-ax:Close(false)
+if aw then
+aw:Close(false)
 end
+if ak.CallbackOnRelease then
+commit(aG)
 end
 end)
+end
+
+function al.SetMax(ay,az)
+al.Value.Max=az
+
+local aA=tonumber(al.Value.Default)or ap
+if aA>az then
+al:Set(az)
 else
-aA=math.clamp(aA,al.Value.Min or 0,al.Value.Max or 100)
-
-local aC=math.clamp(
-(aA-(al.Value.Min or 0))/((al.Value.Max or 100)-(al.Value.Min or 0)),
-0,
-1
-)
-aA=CalculateValue(al.Value.Min+aC*(al.Value.Max-al.Value.Min))
-
-if aA~=aq then
-ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(aC,0,1,0)}):Play()
-al.UIElements.SliderContainer.TextBox.Text=FormatValue(aA)
-if ax then
-ax.TitleFrame.Text=FormatValue(aA)
-end
-al.Value.Default=FormatValue(aA)
-aq=aA
-ae.SafeCallback(al.Callback,FormatValue(aA))
-end
-end
-end
+local aB=
+math.clamp((aA-(al.Value.Min or 0))/(az-(al.Value.Min or 0)),0,1)
+ag(al.UIElements.SliderIcon.Frame,0.1,{Size=UDim2.new(aB,0,1,0)}):Play()
 end
 end
 
-function al.SetMax(az,aA)
-al.Value.Max=aA
+function al.SetMin(ay,az)
+al.Value.Min=az
 
-local aB=tonumber(al.Value.Default)or aq
-if aB>aA then
-al:Set(aA)
+local aA=tonumber(al.Value.Default)or ap
+if aA<az then
+al:Set(az)
 else
-local aC=
-math.clamp((aB-(al.Value.Min or 0))/(aA-(al.Value.Min or 0)),0,1)
-ag(al.UIElements.SliderIcon.Frame,0.1,{Size=UDim2.new(aC,0,1,0)}):Play()
+local aB=math.clamp((aA-az)/((al.Value.Max or 100)-az),0,1)
+ag(al.UIElements.SliderIcon.Frame,0.1,{Size=UDim2.new(aB,0,1,0)}):Play()
 end
 end
 
-function al.SetMin(az,aA)
-al.Value.Min=aA
-
-local aB=tonumber(al.Value.Default)or aq
-if aB<aA then
-al:Set(aA)
+ae.AddSignal(al.UIElements.SliderContainer.TextBox.FocusLost,function(ay)
+local az=tonumber(al.UIElements.SliderContainer.TextBox.Text)
+if az then
+al:Set(az)
 else
-local aC=math.clamp((aB-aA)/((al.Value.Max or 100)-aA),0,1)
-ag(al.UIElements.SliderIcon.Frame,0.1,{Size=UDim2.new(aC,0,1,0)}):Play()
-end
-end
-
-ae.AddSignal(al.UIElements.SliderContainer.TextBox.FocusLost,function(az)
-local aA=tonumber(al.UIElements.SliderContainer.TextBox.Text)
-if aA then
-al:Set(aA)
-else
-al.UIElements.SliderContainer.TextBox.Text=FormatValue(aq)
-if ax then
-ax.TitleFrame.Text=FormatValue(aq)
+al.UIElements.SliderContainer.TextBox.Text=FormatValue(ap)
+if aw then
+aw.TitleFrame.Text=FormatValue(ap)
 end
 end
 end)
 
-local az=ak.WindUI.GenerateGUID()
+local ay=ak.WindUI.GenerateGUID()
 
-ae.AddSignal(al.UIElements.SliderContainer.InputBegan,function(aA)
+ae.AddSignal(al.UIElements.SliderContainer.InputBegan,function(az)
 if al.Locked or ai then
 return
 end
 if
-aA.UserInputType==Enum.UserInputType.MouseButton1
-or aA.UserInputType==Enum.UserInputType.Touch
+az.UserInputType==Enum.UserInputType.MouseButton1
+or az.UserInputType==Enum.UserInputType.Touch
 then
-if ak.WindUI.CurrentInput and ak.WindUI.CurrentInput~=az then
+if ak.WindUI.CurrentInput and ak.WindUI.CurrentInput~=ay then
 return
 end
-ak.WindUI.CurrentInput=az
+ak.WindUI.CurrentInput=ay
 
-al:Set(ap,aA)
+al:Set(ao,az)
 
 
 if ak.Window.NewElements then
@@ -34843,8 +34821,8 @@ al.ThumbSize+8
 ),
 },Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 end
-if ax then
-ax:Open()
+if aw then
+aw:Open()
 end
 
 end
