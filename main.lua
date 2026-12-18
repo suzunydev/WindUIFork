@@ -28727,8 +28727,8 @@ af=Enum.KeyCode.LeftControl
 end
 return{
 WindowTheme=type(ad.WindowTheme)=="string"and ad.WindowTheme or"Suzuny",
-Theme=ad.Theme or"Crimson",
-CustomColor=type(ad.CustomColor)=="string"and ad.CustomColor:match"^#%x%x%x%x%x%x$"or"#F24E69",
+Theme=type(ad.Theme)=="string"and ad.Theme or"Default",
+CustomColor=type(ad.CustomColor)=="string"and ad.CustomColor:match"^#%x%x%x%x%x%x$"or nil,
 MenuScale=percent(ad.MenuScale),
 IconSize=percent(ad.IconSize),
 ToggleKey=af.Name,
@@ -28857,17 +28857,12 @@ local aa={
 }
 
 local function buildSuzunyTheme(ab)
-local ac=Color3.fromHex(aa[1].Accent)
-local ad={
+local ac={
 Name=ab and"Suzuny Light"or"Suzuny",
-Toggle=ac,
-Slider=ac,
-Checkbox=ac,
-Primary=ac,
 }
 
 if ab then
-local ae={
+local ad={
 Accent=Color3.fromHex"#18181b",
 Dialog=Color3.fromHex"#ffffff",
 Outline=Color3.fromHex"#ffffff",
@@ -28875,7 +28870,6 @@ Text=Color3.fromHex"#101018",
 Placeholder=Color3.fromHex"#6b6c80",
 Background=Color3.fromHex"#ececf2",
 WindowBackground=Color3.new(1,1,1),
-Button=Color3.fromHex"#d9d9e4",
 Icon=Color3.fromHex"#52525b",
 ElementBackground=Color3.fromHex"#ffffff",
 ElementBackgroundTransparency=0,
@@ -28888,11 +28882,11 @@ TabBackgroundHoverTransparency=0,
 TabBackgroundActive=Color3.fromHex"#ffffff",
 TabBackgroundActiveTransparency=0,
 }
-for af,ag in pairs(ae)do
-ad[af]=ag
+for ae,af in pairs(ad)do
+ac[ae]=af
 end
 else
-local ae={
+local ad={
 Accent=Color3.fromHex"#0d0e16",
 Dialog=Color3.fromHex"#0f1018",
 Outline=Color3.fromHex"#ffffff",
@@ -28900,7 +28894,6 @@ Text=Color3.fromHex"#ffffff",
 Placeholder=Color3.fromHex"#5c5d72",
 Background=Color3.fromHex"#0a0b12",
 WindowBackground=Color3.new(1,1,1),
-Button=Color3.fromHex"#252435",
 Icon=Color3.fromHex"#9697ab",
 ElementBackground=Color3.fromHex"#15151d",
 ElementBackgroundTransparency=0.12,
@@ -28913,12 +28906,12 @@ TabBackgroundHoverTransparency=0.35,
 TabBackgroundActive=Color3.fromHex"#1f1f29",
 TabBackgroundActiveTransparency=0.15,
 }
-for af,ag in pairs(ae)do
-ad[af]=ag
+for ae,af in pairs(ad)do
+ac[ae]=af
 end
 end
 
-return ad
+return ac
 end
 
 local function readableAccent(ab,ac)
@@ -28978,6 +28971,8 @@ for ah,ai in ipairs(aa)do
 ag[ai.Key]=ai
 table.insert(ab.ColorNames,ai.Key)
 end
+ag.Default=ag.Azure
+ad.CustomColor=ad.CustomColor or ag.Default.Accent
 table.insert(ab.ColorNames,"Custom")
 
 local ah={}
@@ -29004,20 +28999,15 @@ if not ak then return end
 local al=table.clone(ak)
 local am=ai=="Light"or ai=="Suzuny Light"
 local an=ag[aj]
-local ao
-if aj=="Default"then
-ao=solidColor(ac.Creator.GetThemeProperty("Primary",ak),Color3.fromHex(aa[1].Accent))
-else
-ao=Color3.fromHex(an and an.Accent or ad.CustomColor)
+local ao=Color3.fromHex(an and an.Accent or ad.CustomColor)
 al.Toggle,al.Slider,al.Checkbox,al.Primary=ao,ao,ao,ao
 al.Button=ao
-end
 
 
 local ap=solidColor(ak.ElementBackground,Color3.fromHex"#252535")
-al.ActionBackground=aj=="Default"and ap or ap:Lerp(ao,am and 0.18 or 0.25)
+al.ActionBackground=ap:Lerp(ao,am and 0.18 or 0.25)
 al.ActionIcon=readableAccent(ao,am)
-al.PrimaryButtonText=buttonText(solidColor(al.Button,ao))
+al.PrimaryButtonText=buttonText(ao)
 al.Name="Suzuny Active"
 local aq=ab.Theme==nil
 local ar={
@@ -29076,8 +29066,11 @@ ab.ApplyColor(ab.ColorNames[ai%(#ab.ColorNames-1)+1])
 end
 
 local ai=af[ad.WindowTheme]and ad.WindowTheme or"Suzuny"
-if ad.Theme=="Light"then ai="Suzuny Light"end
-apply(ai,table.find(ab.ColorNames,ad.Theme)and ad.Theme or"Crimson")
+if ad.Theme=="Light"then
+apply("Suzuny Light","Crimson")
+else
+apply(ai,table.find(ab.ColorNames,ad.Theme)and ad.Theme or"Default")
+end
 end end function a.G()
 
 local aa=game:GetService"Players"
