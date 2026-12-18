@@ -26741,31 +26741,32 @@ local ad=ab.Tween
 
 function aa.New(ae,af,ag,ah,ai,aj,ak,al)
 ah=ah or"Primary"
-local am=al or(not ak and 10 or 999)
-local an
-local ao=ab.Icon(af)
-if af and af~=""and ao then
-an=ac("ImageLabel",{
-Image=ao[1],
-ImageRectSize=ao[2].ImageRectSize,
-ImageRectOffset=ao[2].ImageRectPosition,
+local am=ah=="Primary"and ab.Theme and ab.Theme.PrimaryButtonText and"PrimaryButtonText"
+local an=al or(not ak and 10 or 999)
+local ao
+local ap=ab.Icon(af)
+if af and af~=""and ap then
+ao=ac("ImageLabel",{
+Image=ap[1],
+ImageRectSize=ap[2].ImageRectSize,
+ImageRectOffset=ap[2].ImageRectPosition,
 Size=UDim2.new(0,21,0,21),
 BackgroundTransparency=1,
 ImageColor3=ah=="White"and Color3.new(0,0,0)or nil,
 ImageTransparency=ah=="White"and 0.4 or 0,
 ThemeTag={
-ImageColor3=ah~="White"and"Icon"or nil,
+ImageColor3=am or(ah~="White"and"Icon"or nil),
 },
 })
 end
 
-local ap=ac("TextButton",{
+local aq=ac("TextButton",{
 Size=UDim2.new(0,0,1,0),
 AutomaticSize="X",
 Parent=ai,
 BackgroundTransparency=1,
 },{
-ab.NewRoundFrame(am,"Squircle",{
+ab.NewRoundFrame(an,"Squircle",{
 ThemeTag={
 ImageColor3=ah~="White"and"Button"or nil,
 },
@@ -26775,7 +26776,7 @@ Name="Squircle",
 ImageTransparency=ah=="Primary"and 0 or ah=="White"and 0 or 0.9,
 }),
 
-ab.NewRoundFrame(am,"Squircle",{
+ab.NewRoundFrame(an,"Squircle",{
 
 
 
@@ -26785,7 +26786,7 @@ Name="Special",
 ImageTransparency=ah=="Secondary"and 0.95 or 1,
 }),
 
-ab.NewRoundFrame(am,"Shadow-sm",{
+ab.NewRoundFrame(an,"Shadow-sm",{
 
 
 
@@ -26799,7 +26800,7 @@ ImageTransparency=1,
 Visible=not ak,
 }),
 
-ab.NewRoundFrame(am,"SquircleGlass",{
+ab.NewRoundFrame(an,"SquircleGlass",{
 ThemeTag={
 ImageColor3="White",
 },
@@ -26825,7 +26826,7 @@ Name="Outline",
 
 }),
 
-ab.NewRoundFrame(am,"Squircle",{
+ab.NewRoundFrame(an,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 Name="Frame",
 ThemeTag={
@@ -26844,13 +26845,13 @@ Padding=UDim.new(0,8),
 VerticalAlignment="Center",
 HorizontalAlignment="Center",
 }),
-an,
+ao,
 ac("TextLabel",{
 BackgroundTransparency=1,
 FontFace=Font.new(ab.Font,Enum.FontWeight.SemiBold),
 Text=ae or"Button",
 ThemeTag={
-TextColor3=(ah~="Primary"and ah~="White")and"Text",
+TextColor3=am or((ah~="Primary"and ah~="White")and"Text"or nil),
 },
 TextColor3=ah=="Primary"and Color3.new(1,1,1)
 or ah=="White"and Color3.new(0,0,0)
@@ -26861,13 +26862,13 @@ TextSize=18,
 }),
 })
 
-ab.AddSignal(ap.MouseEnter,function()
-ad(ap.Frame,0.047,{ImageTransparency=0.95}):Play()
+ab.AddSignal(aq.MouseEnter,function()
+ad(aq.Frame,0.047,{ImageTransparency=0.95}):Play()
 end)
-ab.AddSignal(ap.MouseLeave,function()
-ad(ap.Frame,0.047,{ImageTransparency=1}):Play()
+ab.AddSignal(aq.MouseLeave,function()
+ad(aq.Frame,0.047,{ImageTransparency=1}):Play()
 end)
-ab.AddSignal(ap.MouseButton1Click,function()
+ab.AddSignal(aq.MouseButton1Click,function()
 if aj then
 aj:Close()()
 end
@@ -26876,7 +26877,7 @@ ab.SafeCallback(ag)
 end
 end)
 
-return ap
+return aq
 end
 
 return aa end function a.t()
@@ -28725,7 +28726,9 @@ if not ae or typeof(af)~="EnumItem"or af.Name=="Unknown"or af==Enum.KeyCode.Esca
 af=Enum.KeyCode.LeftControl
 end
 return{
+WindowTheme=type(ad.WindowTheme)=="string"and ad.WindowTheme or"Suzuny",
 Theme=ad.Theme or"Crimson",
+CustomColor=type(ad.CustomColor)=="string"and ad.CustomColor:match"^#%x%x%x%x%x%x$"or"#F24E69",
 MenuScale=percent(ad.MenuScale),
 IconSize=percent(ad.IconSize),
 ToggleKey=af.Name,
@@ -28785,35 +28788,53 @@ end
 
 function ad.BindSettings(ag)
 local ah=ag:Section{
-Title="Appearance",Desc="Theme, menu scale and icon size",
+Title="Appearance",Desc="Theme, colors and size",
 Icon="solar:palette-bold",Opened=true,
 }
 ad.ThemeDropdown=ah:Dropdown{
-Flag="Theme",Title="Theme",Desc="Accent color of the menu",
-Values=ad.ThemeNames,Value=ad.Theme.Key,
+Flag="WindowTheme",Title="Theme",Desc="Window and panel style",
+Values=ad.ThemeNames,Value=ae.WindowTheme,SearchBarEnabled=true,StaticValues=true,
 Callback=ad.ApplyTheme,
 }
-local function addSlider(ai,aj,ak,al)
-af[ai]=ah:Slider{
-Flag=ai,Title=aj,Desc=ak,Step=5,
-Value={Min=70,Max=150,Default=ae[ai]},
-Callback=al,
+
+ad.ColorDropdown=ah:Dropdown{
+Flag="Theme",Title="Color",Desc="Buttons, toggles and sliders",
+Values=ad.ColorNames,Value=ae.Theme,StaticValues=true,
+Callback=ad.ApplyColor,
+}
+local ai=ah:Colorpicker{
+Flag="CustomColor",Title="Custom Color",Desc="Choose a color or enter a hex code",
+Default=Color3.fromHex(ae.CustomColor),
+}
+ad.ColorPicker=ai
+ai.ElementFrame.Visible=ae.Theme=="Custom"
+
+local aj=ai.Update
+function ai.Update(ak,al,am)
+aj(ak,al,am)
+ad.SetCustomColor(al)
+end
+local function addSlider(ak,al,am,an)
+af[ak]=ah:Slider{
+Flag=ak,Title=al,Desc=am,Step=5,
+Value={Min=70,Max=150,Default=ae[ak]},
+Callback=an,
 }
 end
 addSlider("MenuScale","Menu Scale","Size of the menu",ad.ApplyMenuScale)
 addSlider("IconSize","Icon Size","Size of the floating button",ad.ApplyIconSize)
 
-local ai=ag:Section{Title="Controls",Icon="solar:key-bold",Opened=true}
-ai:Keybind{
+local ak=ag:Section{Title="Controls",Icon="solar:key-bold",Opened=true}
+ak:Keybind{
 Flag="ToggleKey",Title="Toggle Menu",Desc="Key to open and close the menu",
 Value=ae.ToggleKey,KeyboardOnly=true,ToggleMenu=true,
-OnChanged=function(aj)
-ad.Window:SetToggleKey(Enum.KeyCode[aj])
-ae.ToggleKey=aj
+OnChanged=function(al)
+ad.Window:SetToggleKey(Enum.KeyCode[al])
+ae.ToggleKey=al
 ad.SaveSettings()
 end,
 }
-ai:Button{
+ak:Button{
 Title="Reset Menu Scale",Desc="Back to 100%",Icon="solar:refresh-circle-bold",
 Callback=function()
 ad.ApplyMenuScale(100)
@@ -28832,20 +28853,19 @@ local aa={
 {Key="Cyan",Accent="#22c5e5",LightColor="#b7faff"},
 {Key="Ember",Accent="#e3b650",LightColor="#ffebac"},
 {Key="Black",Accent="#d4d4e0",LightColor="#ffffff"},
-{Key="Light",Accent="#f24e69",LightColor="#ffc4cc",Light=true},
 }
 
 local function buildSuzunyTheme(ab)
-local ac=Color3.fromHex(ab.Accent)
+local ac=Color3.fromHex(aa[1].Accent)
 local ad={
-Name="Suzuny "..ab.Key,
+Name=ab and"Suzuny Light"or"Suzuny",
 Toggle=ac,
 Slider=ac,
 Checkbox=ac,
 Primary=ac,
 }
 
-if ab.Light then
+if ab then
 local ae={
 Accent=Color3.fromHex"#18181b",
 Dialog=Color3.fromHex"#ffffff",
@@ -28900,55 +28920,163 @@ end
 return ad
 end
 
-local function getThemeDef(ab)
-for ac,ad in ipairs(aa)do
-if ad.Key==ab then
-return ad
+local function readableAccent(ab,ac)
+local ad=ac and Color3.new(0,0,0)or Color3.new(1,1,1)
+local ae=ab.R*0.299+ab.G*0.587+ab.B*0.114
+if ac and ae>0.48 then
+return ab:Lerp(ad,1-0.48/ae)
+elseif not ac and ae<0.6 then
+return ab:Lerp(ad,(0.6-ae)/(1-ae))
 end
+return ab
 end
-return aa[1]
+
+local function solidColor(ab,ac)
+if typeof(ab)=="Color3"then return ab end
+if type(ab)=="table"and typeof(ab.Color)=="ColorSequence"then
+local ad=ab.Color.Keypoints
+return ad[math.ceil(#ad/2)].Value
+end
+return ac
+end
+
+local function buttonText(ab)
+local function linear(ac)
+return ac<=0.04045 and ac/12.92 or((ac+0.055)/1.055)^2.4
+end
+local ac=0.2126*linear(ab.R)+0.7152*linear(ab.G)+0.0722*linear(ab.B)
+return ac>0.179 and Color3.new(0,0,0)or Color3.new(1,1,1)
+end
+
+local function nativeTheme(ab)
+
+local ac=table.clone(ab)
+ac.WindowBackground=Color3.new(1,1,1)
+ac.PanelBackground=ab.Background
+ac.PanelBackgroundTransparency=ab.Name=="Light"and 0 or 0.08
+if ab.Name=="Rainbow"then
+local ad=table.clone(ab.Background)
+local ae={}
+for af,ag in ipairs(ad.Color.Keypoints)do
+ae[af]=ColorSequenceKeypoint.new(ag.Time,ag.Value:Lerp(Color3.fromHex"#101018",0.78))
+end
+ad.Color=ColorSequence.new(ae)
+ac.PanelBackground=ad
+ac.DropdownBackground=Color3.fromHex"#171723"
+end
+return ac
 end
 
 return function(ab)
-local ac=ab.WindUI
-local ad={}
-ab.ThemeNames={}
-for ae,af in ipairs(aa)do
-ab.ThemeNames[ae]=af.Key
-ac:AddTheme(buildSuzunyTheme(af))
+local ac,ad=ab.WindUI,ab.Settings
+local ae={}
+local af={Suzuny=buildSuzunyTheme(false),["Suzuny Light"]=buildSuzunyTheme(true)}
+local ag={}
+ab.ColorNames={"Default"}
+for ah,ai in ipairs(aa)do
+ag[ai.Key]=ai
+table.insert(ab.ColorNames,ai.Key)
+end
+table.insert(ab.ColorNames,"Custom")
+
+local ah={}
+for ai,aj in pairs(ac:GetThemes())do
+if aj.Name and aj.Name~="Suzuny Active"and aj.Background and not af[aj.Name]then
+af[aj.Name]=nativeTheme(aj)
+table.insert(ah,aj.Name)
+end
+end
+table.sort(ah)
+ab.ThemeNames={"Suzuny","Suzuny Light"}
+for ai,aj in ipairs(ah)do
+table.insert(ab.ThemeNames,aj)
 end
 
-function ab.OnTheme(ae)
-table.insert(ad,ae)
-ae(ab.Theme)
+function ab.OnTheme(ai)
+table.insert(ae,ai)
+ai(ab.Theme)
 end
 
-function ab.ApplyTheme(ae)
-local af=getThemeDef(ae)
-if ab.Theme==af then
-return
+local function apply(ai,aj)
+local ak=af[ai]
+if not ak then return end
+local al=table.clone(ak)
+local am=ai=="Light"or ai=="Suzuny Light"
+local an=ag[aj]
+local ao
+if aj=="Default"then
+ao=solidColor(ac.Creator.GetThemeProperty("Primary",ak),Color3.fromHex(aa[1].Accent))
+else
+ao=Color3.fromHex(an and an.Accent or ad.CustomColor)
+al.Toggle,al.Slider,al.Checkbox,al.Primary=ao,ao,ao,ao
+al.Button=ao
 end
-local ag=ab.Theme==nil
-ab.Theme=af
-ab.Settings.Theme=af.Key
-ac:SetTheme("Suzuny "..af.Key)
-for ah,ai in ipairs(ad)do
-ai(af)
+
+
+local ap=solidColor(ak.ElementBackground,Color3.fromHex"#252535")
+al.ActionBackground=aj=="Default"and ap or ap:Lerp(ao,am and 0.18 or 0.25)
+al.ActionIcon=readableAccent(ao,am)
+al.PrimaryButtonText=buttonText(solidColor(al.Button,ao))
+al.Name="Suzuny Active"
+local aq=ab.Theme==nil
+local ar={
+Key=aj,Light=am,
+Accent="#"..ao:ToHex(),
+LightColor=an and an.LightColor or"#"..ao:Lerp(Color3.new(1,1,1),0.6):ToHex(),
+BrandColor="#"..al.ActionIcon:ToHex(),
+}
+ad.WindowTheme,ad.Theme=ai,aj
+ab.Theme=ar
+ac:AddTheme(al)
+ac:SetTheme(al.Name)
+for as,at in ipairs(ae)do
+at(ar)
 end
-if ab.ThemeDropdown and ab.ThemeDropdown.Value~=af.Key then
-ab.ThemeDropdown:Select(af.Key)
+if ab.ThemeDropdown and ab.ThemeDropdown.Value~=ai then
+ab.ThemeDropdown:Select(ai)
 end
-if not ag then
+if ab.ColorDropdown and ab.ColorDropdown.Value~=aj then
+ab.ColorDropdown:Select(aj)
+end
+if ab.ColorPicker then
+ab.ColorPicker.ElementFrame.Visible=aj=="Custom"
+end
+if not aq then ab.SaveSettings()end
+end
+
+function ab.ApplyTheme(ai)
+if ai~=ad.WindowTheme and af[ai]then
+apply(ai,ad.Theme)
+end
+end
+
+function ab.ApplyColor(ai)
+if ai=="Light"then
+apply("Suzuny Light","Crimson")
+elseif ai~=ad.Theme and table.find(ab.ColorNames,ai)then
+apply(ad.WindowTheme,ai)
+end
+end
+
+function ab.SetCustomColor(ai)
+local aj="#"..ai:ToHex()
+if ad.CustomColor==aj then return end
+ad.CustomColor=aj
+if ad.Theme=="Custom"then
+apply(ad.WindowTheme,"Custom")
+else
 ab.SaveSettings()
 end
 end
 
-function ab.CycleTheme()
-local ae=table.find(aa,ab.Theme)
-ab.ApplyTheme(aa[ae%#aa+1].Key)
+function ab.CycleColor()
+local ai=table.find(ab.ColorNames,ad.Theme)or 1
+ab.ApplyColor(ab.ColorNames[ai%(#ab.ColorNames-1)+1])
 end
 
-ab.ApplyTheme(ab.Settings.Theme)
+local ai=af[ad.WindowTheme]and ad.WindowTheme or"Suzuny"
+if ad.Theme=="Light"then ai="Suzuny Light"end
+apply(ai,table.find(ab.ColorNames,ad.Theme)and ad.Theme or"Crimson")
 end end function a.G()
 
 local aa=game:GetService"Players"
@@ -29042,7 +29170,7 @@ ar.Activated:Connect(ap)
 return ar,aq
 end
 
-local an,ao=button("ThemeButton",1,aj.CycleTheme)
+local an,ao=button("ThemeButton",1,aj.CycleColor)
 local ap,aq=button("MinimizeButton",2,function()
 aj.Window:Close()
 end)
@@ -29062,7 +29190,7 @@ local au=Color3.fromHex(at.Accent)
 local av=at.Light and Color3.fromHex"#252435"or Color3.fromHex"#edeef6"
 an.BackgroundColor3=au
 ao.Color=au
-ar.ImageColor3=at.Light and Color3.fromHex"#ad2148"or Color3.fromHex(at.LightColor)
+ar.ImageColor3=at.Light and Color3.fromHex(at.BrandColor)or Color3.fromHex(at.LightColor)
 ap.BackgroundColor3=av
 aq.Color=av
 as.BackgroundColor3=av
@@ -29117,7 +29245,10 @@ local aq=aj.WindUI.Creator.New("UIGradient",{Rotation=45,Parent=ap})
 aj.OnTheme(function(ar)
 local as,at=Color3.fromHex(ar.LightColor),Color3.fromHex(ar.Accent)
 if ar.Light then
-as,at=at,Color3.fromHex"#992344"
+as=Color3.fromHex(ar.BrandColor)
+at=as:Lerp(Color3.new(0,0,0),0.36)
+else
+at=Color3.fromHex(ar.BrandColor)
 end
 aq.Color=ColorSequence.new(as,at)
 local au=aj.Window.Title
@@ -29344,13 +29475,13 @@ end
 makeWord(true)
 makeWord(false)
 ab.OnTheme(function(an)
-local ao=Color3.fromHex(an.Accent)
+local ao=Color3.fromHex(an.BrandColor)
 local ap=Color3.fromHex(an.LightColor)
 local aq=an.Light and ao or ao:Lerp(ap,0.38)
 for ar,as in ipairs(al)do
 as.TextColor3=aq
 end
-ak.Color=ColorSequence.new(ap,ao)
+ak.Color=ColorSequence.new(an.Light and ao:Lerp(Color3.new(0,0,0),0.36)or ap,ao)
 end)
 end
 end end function a.I()
@@ -31466,7 +31597,7 @@ Size=UDim2.fromOffset(624,456),
 MinSize=Vector2.new(480,340),
 MaxSize=Vector2.new(860,620),
 ToggleKey=Enum.KeyCode[al.Settings.ToggleKey],
-Theme="Suzuny "..al.Theme.Key,
+Theme=aj:GetCurrentTheme(),
 SideBarWidth=176,
 Glass=true,
 GlassBrandWidth=44,
@@ -33608,6 +33739,16 @@ af.UIElements.ButtonIcon.AnchorPoint=Vector2.new(1,0.5)
 af.UIElements.ButtonIcon.Position=UDim2.new(1,0,0.5,0)
 
 af.ButtonFrame:Colorize(af.UIElements.ButtonIcon.ImageLabel,"ImageColor3")
+
+if not af.Color and aa.Theme and aa.Theme.ActionBackground then
+aa.AddThemeObject(af.ButtonFrame.UIElements.Main,{
+ImageColor3="ActionBackground",
+ImageTransparency="ElementBackgroundTransparency",
+})
+if not af.IconColor then
+aa.AddThemeObject(af.UIElements.ButtonIcon.ImageLabel,{ImageColor3="ActionIcon"})
+end
+end
 
 function af.Lock(ah)
 af.Locked=true
@@ -35904,6 +36045,19 @@ end
 as:Refresh(ap.Values)
 
 function as.Select(au,av)
+
+if ao.StaticValues and not ap.Multi and type(av)=="string"and table.find(ap.Values,av)then
+if ao.Window.Destroyed then return end
+ap.Value=av
+for aw,ax in pairs(ap.Tabs)do
+ax.Selected=ax.Name==av
+local ay=ax.UIElements.TabItem
+ay.ImageTransparency=ax.Selected and an or 1
+ay.Frame.Title.TextLabel.TextTransparency=ax.Selected and 0 or 0.4
+end
+Callback()
+return
+end
 if av then
 ap.Value=av
 else
