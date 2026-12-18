@@ -29273,99 +29273,84 @@ end
 
 
 do
-local ad=ac.UIElements and ac.UIElements.SideBarContainer
-local ae=ac.UIElements and ac.UIElements.SideBar
-if not ad or not ae then
-return
-end
+local ad=ac.UIElements.SideBar
+if not ad then return end
 
-local af=ac.GlassBrandWidth
-ae.Position=UDim2.new(0,af,1,0)
-ae.Size=UDim2.new(1,-af,1,0)
+local ae=ac.GlassBrandWidth
+ad.Position=UDim2.new(0,ae,1,0)
+ad.Size=UDim2.new(1,-ae,1,0)
 
-local ag=Instance.new"Frame"
-ag.Name="SuzunyBrandStrip"
-ag.BackgroundTransparency=1
-ag.Position=UDim2.new(0,0,0,0)
-ag.Size=UDim2.new(0,af,1,0)
-ag.ZIndex=2
-ag.Parent=ad
+local af=Instance.new"Frame"
+af.Name="SuzunyBrandStrip"
+af.BackgroundTransparency=1
+af.AnchorPoint=Vector2.new(0,0.5)
+af.Position=UDim2.fromScale(0,0.5)
+af.Size=UDim2.new(0,ae,0.6,0)
+af.ZIndex=2
+af.Parent=ac.UIElements.Main.Main
 
-local ah=Instance.new"UIListLayout"
-ah.FillDirection=Enum.FillDirection.Vertical
-ah.HorizontalAlignment=Enum.HorizontalAlignment.Center
-ah.VerticalAlignment=Enum.VerticalAlignment.Center
-ah.Padding=UDim.new(0,4)
-ah.SortOrder=Enum.SortOrder.LayoutOrder
-ah.Parent=ag
+local ag=Instance.new"UISizeConstraint"
+ag.MaxSize=Vector2.new(ae,284)
+ag.Parent=af
 
-local ai={}
-local aj=Color3.fromHex(ab.Theme.Accent)
+local ah,ai=28,8
+local aj=Instance.new"ImageLabel"
+aj.Name="SuzunyLogo"
+aj.BackgroundTransparency=1
+aj.AnchorPoint=Vector2.new(0.5,0.5)
+aj.Position=UDim2.fromScale(0.5,0.5)
+aj.Size=UDim2.fromOffset(ah,ah)
+aj.Image=ab.Icon
+aj.Parent=af
 
-local function makeWord(ak,al,am,an)
+local ak=Instance.new"UIGradient"
+ak.Rotation=45
+ak.Parent=aj
+
+local al={}
+local am="SUZUNY"
+local function makeWord(an)
 local ao=Instance.new"Frame"
-ao.Name="Word"..an
+ao.Name=an and"Word1"or"Word3"
 ao.BackgroundTransparency=1
-ao.Size=UDim2.new(0,20,0,0)
-ao.AutomaticSize=Enum.AutomaticSize.Y
-ao.LayoutOrder=an
-ao.Parent=ag
+ao.AnchorPoint=Vector2.new(0,an and 0 or 1)
+ao.Position=UDim2.fromScale(0,an and 0 or 1)
+ao.Size=UDim2.new(1,0,0.5,-ah/2-ai)
+ao.Parent=af
 
-local ap=Instance.new"UIListLayout"
-ap.FillDirection=Enum.FillDirection.Vertical
-ap.HorizontalAlignment=Enum.HorizontalAlignment.Center
-ap.Padding=UDim.new(0,0)
-ap.SortOrder=Enum.SortOrder.LayoutOrder
-ap.Parent=ao
-
-for aq=1,#ak do
+for ap=1,#am do
+local aq=(ap-0.5)/#am
 local ar=Instance.new"TextLabel"
-ar.Name="Letter"..aq
+ar.Name="Letter"..ap
 ar.BackgroundTransparency=1
-ar.Size=UDim2.new(0,20,0,11)
-ar.Text=ak:sub(aq,aq)
-ar.TextSize=11
+ar.AnchorPoint=Vector2.new(0.5,0.5)
+ar.Position=UDim2.fromScale(0.5,an and 1-aq or aq)
+ar.Size=UDim2.fromScale(1,1/#am)
+ar.Text=am:sub(ap,ap)
 ar.Font=Enum.Font.GothamBold
-ar.TextXAlignment=Enum.TextXAlignment.Center
-ar.TextYAlignment=Enum.TextYAlignment.Center
-ar.Rotation=al and 180 or 0
-ar.LayoutOrder=aq
-ar.TextColor3=aj
-ar.TextTransparency=1-(am[aq]or 1)
+ar.TextScaled=true
+ar.Rotation=an and 180 or 0
+ar.TextTransparency=(ap-1)*0.065
+ar.TextStrokeTransparency=0.7
 ar.Parent=ao
-table.insert(ai,ar)
+
+local as=Instance.new"UITextSizeConstraint"
+as.MaxTextSize=16
+as.Parent=ar
+table.insert(al,ar)
 end
 end
 
-
-makeWord("YNUZUS",true,{0.22,0.34,0.48,0.64,0.80,0.94},1)
-
-local ak=Instance.new"ImageLabel"
-ak.Name="SuzunyLogo"
-ak.BackgroundTransparency=1
-ak.Size=UDim2.fromOffset(22,22)
-ak.Image=ab.Icon
-ak.ImageColor3=Color3.new(1,1,1)
-ak.LayoutOrder=2
-ak.Parent=ag
-
-local al=Instance.new"UIGradient"
-al.Rotation=45
-al.Color=ColorSequence.new(
-Color3.fromHex(ab.Theme.LightColor),
-Color3.fromHex(ab.Theme.Accent)
-)
-al.Parent=ak
-
-
-makeWord("SUZUNY",false,{0.94,0.80,0.64,0.48,0.34,0.22},3)
-
-ab.OnTheme(function(am)
-local an=Color3.fromHex(am.Accent)
-for ao,ap in ipairs(ai)do
-ap.TextColor3=an
+makeWord(true)
+makeWord(false)
+ab.OnTheme(function(an)
+local ao=Color3.fromHex(an.Accent)
+local ap=Color3.fromHex(an.LightColor)
+local aq=an.Light and ao or ao:Lerp(ap,0.38)
+for ar,as in ipairs(al)do
+as.TextColor3=aq
 end
-al.Color=ColorSequence.new(Color3.fromHex(am.LightColor),an)
+ak.Color=ColorSequence.new(ap,ao)
 end)
 end
 end end function a.I()
@@ -37841,21 +37826,7 @@ VerticalAlignment="Top",
 }),
 })
 
-
-
-
-
 an.ElementFrame=au
-
-au.Outline.Top:GetPropertyChangedSignal"AbsoluteSize":Connect(function()
-au.Outline.Content.Position=UDim2.new(0,0,0,(au.Outline.Top.AbsoluteSize.Y/am.UIScale)+10)
-
-if an.Opened then
-an:Open(true)
-else
-an.Close(true)
-end
-end)
 
 local av=am.ElementsModule
 
@@ -37897,70 +37868,43 @@ end
 au:Destroy()
 end
 
-function an.Open(aw,ax)
-if an.Expandable then
-an.Opened=true
-if ax then
-au.Size=UDim2.new(
-au.Size.X.Scale,
-au.Size.X.Offset,
-0,
-au.Outline.Top.AbsoluteSize.Y/am.UIScale
-+(au.Outline.Content.AbsoluteSize.Y/am.UIScale)
-+10
-)
-aq.ImageLabel.Rotation=180
-else
-ai(au,0.33,{
-Size=UDim2.new(
-au.Size.X.Scale,
-au.Size.X.Offset,
-0,
-au.Outline.Top.AbsoluteSize.Y/am.UIScale
-+(au.Outline.Content.AbsoluteSize.Y/am.UIScale)
-+10
-),
-},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+local aw,ax
+local function resize(ay,az)
+if not an.Expandable then return end
+an.Opened=ay
 
-ai(
-aq.ImageLabel,
-0.2,
-{Rotation=180},
-Enum.EasingStyle.Quint,
-Enum.EasingDirection.Out
-):Play()
+
+local aA=am.WindUI.UIScaleObj.Scale
+if aA<=0 then return end
+local aB=au.Outline.Top.AbsoluteSize.Y/aA
+local aC=aB+an.Padding
+au.Outline.Content.Position=UDim2.fromOffset(0,aC)
+local aD=ay and aC+au.Outline.Content.AbsoluteSize.Y/aA or aB
+local aE=UDim2.new(au.Size.X.Scale,au.Size.X.Offset,0,aD)
+local aF=ay and 180 or 0
+
+if aw then
+aw:Cancel()
+ax:Cancel()
+aw,ax=nil,nil
 end
-end
-end
-function an.Close(aw,ax)
-if an.Expandable then
-an.Opened=false
-if ax then
-au.Size=UDim2.new(
-au.Size.X.Scale,
-au.Size.X.Offset,
-0,
-(au.Outline.Top.AbsoluteSize.Y/am.UIScale)
-)
-aq.ImageLabel.Rotation=0
+if az then
+au.Size=aE
+aq.ImageLabel.Rotation=aF
 else
-ai(au,0.26,{
-Size=UDim2.new(
-au.Size.X.Scale,
-au.Size.X.Offset,
-0,
-(au.Outline.Top.AbsoluteSize.Y/am.UIScale)
-),
-},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
-ai(
-aq.ImageLabel,
-0.2,
-{Rotation=0},
-Enum.EasingStyle.Quint,
-Enum.EasingDirection.Out
-):Play()
+aw=ai(au,ay and 0.33 or 0.26,{Size=aE},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+ax=ai(aq.ImageLabel,0.2,{Rotation=aF},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+aw:Play()
+ax:Play()
 end
 end
+
+function an.Open(ay,az)
+resize(true,az)
+end
+
+function an.Close(ay,az)
+resize(false,az)
 end
 
 aa.AddSignal(au.Outline.Top.MouseButton1Click,function()
@@ -37973,36 +37917,20 @@ end
 end
 end)
 
-aa.AddSignal(au.Outline.Content.UIListLayout:GetPropertyChangedSignal"AbsoluteContentSize",function()
-if an.Opened then
-an:Open(true)
-else
-an:Close(true)
+local function refreshSize()
+resize(an.Opened,true)
 end
-end)
+
+aa.AddSignal(au.Outline.Top:GetPropertyChangedSignal"AbsoluteSize",refreshSize)
+aa.AddSignal(au.Outline.Content:GetPropertyChangedSignal"AbsoluteSize",refreshSize)
 
 task.defer(function()
-if an.Expandable then
-
-
-
-
-
-
-
-
-au.Size=
-UDim2.new(au.Size.X.Scale,au.Size.X.Offset,0,au.Outline.Top.AbsoluteSize.Y/am.UIScale)
+if not au.Parent or not an.Expandable then return end
 au.AutomaticSize="None"
-au.Outline.Top.Size=UDim2.new(1,0,0,(not at and an.HeaderSize or 0))
-au.Outline.Top.AutomaticSize=(not an.Expandable or at)and"Y"or"None"
+au.Outline.Top.Size=UDim2.new(1,0,0,not at and an.HeaderSize or 0)
+au.Outline.Top.AutomaticSize=at and"Y"or"None"
 au.Outline.Content.Visible=true
-end
-if an.Opened then
-an:Open()
-else
-an:Close(true)
-end
+refreshSize()
 end)
 
 return an.__type,an
