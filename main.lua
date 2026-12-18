@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.66  |  2026-12-17  |  Roblox UI Library for scripts
+    v1.6.66  |  2026-12-18  |  Roblox UI Library for scripts
     
     Suzuny fork | CreateSuzunyWindow
     Sources: src/suzuny/ and src/Init.lua
@@ -30948,6 +30948,70 @@ ai.bannerImg.ImageRectOffset=Vector2.new(ao*aj.fw,ap*aj.fh)
 ai.bannerImg.ImageRectSize=Vector2.new(aj.fw,aj.fh)
 end
 end)
+
+local aj=ai.keyStatus.Text
+
+local ak=0
+local function isCurrent(al)
+return not ac.WindUI.Disposed and al==ak
+end
+
+function ac.BindAccount(al)
+ak+=1
+local am=ak
+
+local function sync(an)
+if ac.WindUI.Disposed then return end
+ak+=1
+local ao=ak
+local ap=type(an)=="string"and an:gsub("%s+","")or""
+if ap==""then
+setKeyStatus(aj,"err")
+return
+end
+
+setKeyStatus"Syncing..."
+local aq,ar=al.Fetch(ap)
+if not isCurrent(ao)then return end
+if type(aq)~="table"then
+setKeyStatus(ar or"Connection failed.","err")
+return
+end
+
+al.Save(ap,aq)
+if not isCurrent(ao)then return end
+ae.SetProfile(aq)
+if not isCurrent(ao)then return end
+setKeyStatus(aq.linked and"Discord synced"or"Key synced (Discord not linked)","ok")
+ae.ClearInput()
+task.delay(0.9,function()
+if isCurrent(ao)then setKeyPanelOpen(false)end
+end)
+return aq
+end
+
+ae.OnSync=sync
+ae.OnReset=function()
+if ac.WindUI.Disposed then return end
+ak+=1
+local an=ak
+al.Reset()
+if not isCurrent(an)then return end
+ae.SetProfile(nil)
+setKeyStatus(aj)
+ae.ClearInput()
+end
+
+task.defer(function()
+if not isCurrent(am)then return end
+local an,ao=al.Load()
+if not isCurrent(am)then return end
+ae.SetProfile(an)
+if isCurrent(am)and type(ao)=="string"and ao:match"%S"then
+sync(ao)
+end
+end)
+end
 
 ae.SetProfile(nil)
 return ae
