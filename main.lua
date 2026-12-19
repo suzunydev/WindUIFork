@@ -31313,7 +31313,6 @@ ah.Enabled=true
 aj.Visible=true
 stopPulse()
 if aF then
-aB=true
 reposition()
 av.BackgroundColor3=Color3.fromHex(ac.Theme.Accent)
 else
