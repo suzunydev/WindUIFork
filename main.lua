@@ -29323,6 +29323,65 @@ local aa=game:GetService"TweenService"
 return function(ab)
 local ac=ab.Window
 
+function ab.BindAbout(ad)
+local ae=ab.WindUI.Creator.AddSignal
+local af=Instance.new"ImageButton"
+af.Name="AboutButton"
+af.AutoButtonColor=false
+af.BackgroundTransparency=1
+af.Size=UDim2.fromOffset(ac.GlassBrandWidth,44)
+af.Position=UDim2.fromOffset(0,6)
+af.ZIndex=20
+af.Parent=ac.UIElements.Main.Main
+
+local ag=Instance.new"Frame"
+ag.Name="Circle"
+ag.AnchorPoint=Vector2.new(0.5,0.5)
+ag.Position=UDim2.fromScale(0.5,0.5)
+ag.Size=UDim2.fromOffset(36,36)
+ag.BackgroundColor3=Color3.fromHex"#101016"
+ag.BorderSizePixel=0
+ag.ZIndex=21
+ag.Parent=af
+Instance.new("UICorner",ag).CornerRadius=UDim.new(1,0)
+local ah=Instance.new("UIStroke",ag)
+ah.Thickness=1.5
+ah.Color=Color3.new(1,1,1)
+ah.Transparency=0.84
+
+local ai=ad.UIElements.Icon.ImageLabel:Clone()
+ai.AnchorPoint=Vector2.new(0.5,0.5)
+ai.Position=UDim2.fromScale(0.5,0.5)
+ai.Size=UDim2.fromOffset(22,22)
+ai.ZIndex=22
+ai.Parent=ag
+ad.UIElements.Main.Visible=false
+
+local aj=false
+local function paint()
+local ak=ad.Selected or aj
+local al=Color3.fromHex(ab.Theme.Accent)
+ab.WindUI.Creator.Tween(ah,0.15,{
+Color=ak and al or Color3.new(1,1,1),
+Transparency=ak and 0.32 or 0.84,
+}):Play()
+ab.WindUI.Creator.Tween(ai,0.15,{
+ImageColor3=ak and al or Color3.fromHex"#d0d3df",
+ImageTransparency=ak and 0 or 0.12,
+Size=ak and UDim2.fromOffset(24,24)or UDim2.fromOffset(22,22),
+}):Play()
+end
+ab.OnTheme(paint)
+ae(ad.ContainerFrame:GetPropertyChangedSignal"Visible",paint)
+ae(af.MouseEnter,function()aj=true paint()end)
+ae(af.MouseLeave,function()aj=false paint()end)
+ae(af.Activated,function()
+ab.Account.Close()
+if not ad.Selected then ad:Select()end
+end)
+end
+
+
 do
 local ad=ac.UIElements.Main.Main
 local ae=ad:FindFirstChild("UserIcon",true)
