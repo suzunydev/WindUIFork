@@ -31483,156 +31483,153 @@ local ai
 function ag.ShowDiscordInvite(aj)
 local ak=aj:match"^https://discord%.com/invite/([%w_-]+)$"
 if not ak or ai or not ah.Parent then return end
-local al=Color3.fromHex(ag.Theme.Accent)
-local am=Color3.fromHex(ag.Theme.LightColor)
-local an=make("ScreenGui",ah.Parent,{
+local al=Color3.fromHex(ag.Theme.LightColor)
+local am=make("ScreenGui",ah.Parent,{
 Name="SuzunyDiscord",DisplayOrder=math.max(10000,ah.DisplayOrder),
-ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.None,
+ZIndexBehavior=Enum.ZIndexBehavior.Sibling,ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.None,
 })
-local ao=ah.Destroying:Once(function()an:Destroy()end)
-local ap=make("TextButton",an,{
-Name="SuzunyInvite",Text="",AutoButtonColor=false,ZIndex=500,
-Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromHex"000000",
-BackgroundTransparency=1,BorderSizePixel=0,
-})
-ai=ap
-local aq=make("ImageLabel",ap,{
-Name="Splash",BackgroundTransparency=1,ImageTransparency=1,
-Size=UDim2.fromScale(1.05,1.05),AnchorPoint=ad,
-Position=UDim2.fromScale(0.5,0.5),ScaleType=Enum.ScaleType.Crop,ZIndex=500,
-})
-local ar=make("CanvasGroup",ap,{
-Name="Card",Active=true,AnchorPoint=ad,ZIndex=501,
-Position=UDim2.new(0.5,0,0.5,22),Size=ae(480,306),
+local an=ah.Destroying:Once(function()am:Destroy()end)
+ai=am
+local ao=make("CanvasGroup",am,{
+Name="Card",ClipsDescendants=true,Active=true,AnchorPoint=ad,ZIndex=501,
+Position=UDim2.new(0.5,0,0.5,22),Size=ae(336,336),
 BackgroundColor3=Color3.fromHex"202127",GroupTransparency=1,
-},14)
-local as=make("UIScale",ar,{})
+},11)
+local ap=make("UIScale",ao,{})
 local function fit()
-as.Scale=math.min(1,ap.AbsoluteSize.X/512,ap.AbsoluteSize.Y/338)
+ap.Scale=math.min(0.8,am.AbsoluteSize.X/360,am.AbsoluteSize.Y/360)
 end
 fit()
-ap:GetPropertyChangedSignal"AbsoluteSize":Connect(fit)
-make("UIGradient",ar,{
-Rotation=90,Color=ColorSequence.new(Color3.fromHex"202127":Lerp(al,0.13),Color3.fromHex"202127"),
+am:GetPropertyChangedSignal"AbsoluteSize":Connect(fit)
+local aq=make("ImageLabel",ao,{
+Name="Splash",BackgroundTransparency=1,ImageTransparency=1,
+Size=UDim2.fromScale(1.87,1.05),AnchorPoint=Vector2.new(1,0.5),
+Position=UDim2.fromScale(1,0.5),ScaleType=Enum.ScaleType.Crop,ZIndex=501,
 })
-ar.BackgroundColor3=af
-local function label(at,au,av,aw,ax,ay,az)
-local aA=make(ay and"TextButton"or"TextLabel",ar,{
-Name=at,Text=au,AnchorPoint=ad,ZIndex=505,
-Position=UDim2.new(0.5,az or 0,0,av+10),Size=ae(304,30),
-BackgroundTransparency=1,TextColor3=ax,TextTransparency=1,
-Font=Enum.Font.GothamMedium,TextSize=aw,AutoLocalize=false,
+local ar=make("Frame",ao,{
+Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromHex"090b15",
+BorderSizePixel=0,ZIndex=502,
+})
+make("UIGradient",ar,{
+Rotation=90,Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,0.92),NumberSequenceKeypoint.new(0.32,0.83),
+NumberSequenceKeypoint.new(0.49,0.33),NumberSequenceKeypoint.new(1,0.14),
+},
+})
+local function label(as,at,au,av,aw,ax,ay)
+local az=make(ax and"TextButton"or"TextLabel",ao,{
+Name=as,Text=at,AnchorPoint=ad,ZIndex=505,
+Position=UDim2.new(0.5,ay or 0,0,au+10),Size=ae(304,30),
+BackgroundTransparency=1,TextColor3=aw,TextTransparency=1,
+Font=Enum.Font.GothamMedium,TextSize=av+2,AutoLocalize=false,
 },12)
-animate(aA,0.34,{TextTransparency=0,Position=UDim2.new(0.5,az or 0,0,av)},av*0.001)
-return aA
+animate(az,0.34,{TextTransparency=0,Position=UDim2.new(0.5,ay or 0,0,au)},au*0.001)
+return az
 end
-local at=make("Frame",ar,{
+local as=make("Frame",ao,{
 AnchorPoint=ad,Position=UDim2.new(0.5,0,0,58),ZIndex=502,
 Size=ae(46,46),BackgroundTransparency=1,
 },128)
-local au=make("UIStroke",at,{Color=am,Thickness=2})
-local av=make("ImageLabel",ar,{
-Name="Mark",Image=ag.Icon or"",ImageColor3=am,
-AnchorPoint=ad,Position=at.Position,ZIndex=503,
+local at=make("UIStroke",as,{Color=al,Thickness=2})
+local au=make("ImageLabel",ao,{
+Name="Mark",Image=ag.Icon or"",ImageColor3=al,
+AnchorPoint=ad,Position=as.Position,ZIndex=503,
 Size=ae(12,12),Rotation=-32,BackgroundTransparency=1,
 })
-animate(ap,0.25,{BackgroundTransparency=0})
-animate(ar,0.34,{GroupTransparency=0,Position=UDim2.fromScale(0.5,0.5)})
-animate(av,0.46,{Size=ae(60,60),Rotation=0},0.04,Enum.EasingStyle.Back)
-animate(at,0.72,{Size=ae(180,180)},0.1)
-animate(au,0.72,{Transparency=1},0.1)
-label("Intro","Você recebeu um convite para entrar em",112,15,af)
-label("Server","Suzuny",146,24,af).Font=Enum.Font.GothamBold
-local aw=label("Status","Comunidade do Discord",181,14,am)
-local ax=make("Frame",ar,{
-Size=ae(440,26),Position=UDim2.new(0.5,0,0,181),AnchorPoint=ad,
+
+animate(ao,0.34,{GroupTransparency=0,Position=UDim2.fromScale(0.5,0.5)})
+animate(au,0.46,{Size=ae(84,84),Rotation=0},0.04,Enum.EasingStyle.Back)
+animate(as,0.72,{Size=ae(180,180)},0.1)
+animate(at,0.72,{Transparency=1},0.1)
+label("Intro","Você foi convidado para entrar em",122,14,af)
+label("Server","Suzuny",152,20,af).Font=Enum.Font.GothamBold
+local av=label("Status","Comunidade do Discord",190,14,al)
+local aw=make("Frame",ao,{
+Size=ae(330,26),Position=UDim2.new(0.5,0,0,190),AnchorPoint=ad,
 Visible=false,BackgroundTransparency=1,ZIndex=505,
 })
-make("UIListLayout",ax,{
+make("UIListLayout",aw,{
 FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Center,
 VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,7),
 SortOrder=Enum.SortOrder.LayoutOrder,
 })
-local function metric(ay,az,aA)
-make("Frame",ax,{Size=ae(10,10),BackgroundColor3=az,LayoutOrder=ay,ZIndex=506},5)
-make("TextLabel",ax,{
-Text=aA,TextSize=14,TextColor3=af,Font=Enum.Font.GothamMedium,
+local function metric(ax,ay,az)
+make("Frame",aw,{Size=ae(10,10),BackgroundColor3=ay,LayoutOrder=ax,ZIndex=506},5)
+make("TextLabel",aw,{
+Text=az,TextSize=16,TextColor3=af,Font=Enum.Font.GothamMedium,
 BackgroundTransparency=1,AutomaticSize=Enum.AutomaticSize.X,
-Size=ae(0,22),LayoutOrder=ay+1,ZIndex=506,
+Size=ae(0,22),LayoutOrder=ax+1,ZIndex=506,
 })
 end
-local function action(ay,az,aA,aB)
-local aC=label(ay,az,251,15,af,true,aA)
-aC.Size=ae(205,46)
-aC.BackgroundColor3=aB
-animate(aC,0.3,{BackgroundTransparency=0},0.24)
-return aC
+local function action(ax,ay,az,aA)
+local aB=label(ax,ay,264,16,af,true,az)
+aB.Size=ae(286,42)
+aB.BackgroundColor3=aA
+animate(aB,0.3,{BackgroundTransparency=0},0.24)
+return aB
 end
-local ay=action("Join","Aceitar convite",-108,Color3.fromHex"5865f2")
-local az=action("Copy","Copiar link",108,Color3.fromHex"383940")
-local aA=label("Close","×",25,24,af,true,215)
-aA.Size=ae(40,40)
-local aB,aC=false,false
-local aD=false
+local ax=action("Join","Entrar na Suzuny",0,Color3.fromHex"5865f2")
+local ay=label("Close","Agora não",307,14,af,true)
+local az,aA=false,false
+local aB=false
 task.spawn(function()
-local aE,aF=pcall(function()
+local aC,aD=pcall(function()
 return ac:JSONDecode(game:HttpGet("https://discord.com/api/v10/invites/"..ak.."?with_counts=true",true))
 end)
-if aB or not ap.Parent then return end
-local aG=aE and aF.guild or{}
-if aE and not aD and aF.approximate_presence_count and aF.approximate_member_count then
-metric(1,Color3.fromHex"59bf87",count(aF.approximate_presence_count).." online  ")
-metric(3,Color3.fromHex"dadbe1",count(aF.approximate_member_count).." membros")
-aw.Visible=false
-ax.Visible=true
+if az or not am.Parent then return end
+local aE=aC and aD.guild or{}
+if aC and not aB and aD.approximate_presence_count and aD.approximate_member_count then
+metric(1,Color3.fromHex"59bf87",count(aD.approximate_presence_count).." online  ")
+metric(3,Color3.fromHex"dadbe1",count(aD.approximate_member_count).." membros")
+av.Visible=false
+aw.Visible=true
 end
-local function loadImage(aH,aI,aJ,aK)
-local aL,aM=pcall(asset,aI,aJ,aK)
-if not aL or not aM or aB or not ap.Parent then return end
-aH.Image=aM
-aH.ImageColor3=af
-if aH==aq then
-animate(aH,0.5,{ImageTransparency=0})
-animate(aH,1.15,{Size=UDim2.fromScale(1,1)})
+local function loadImage(aF,aG,aH,aI)
+local aJ,aK=pcall(asset,aG,aH,aI)
+if not aJ or not aK or az or not am.Parent then return end
+aF.Image=aK
+aF.ImageColor3=af
+if aF==aq then
+animate(aF,0.5,{ImageTransparency=0})
+animate(aF,1.15,{Size=UDim2.fromScale(1.78,1)})
 end
 end
-task.spawn(loadImage,av,"icons",aG.icon or"ff57dbd3560a62e3e8c3bc3cdc8ced7c",128)
-loadImage(aq,"splashes",aG.splash or"a881cdad06203eeba7b9e29ec7226224",2048)
+task.spawn(loadImage,au,"icons",aE.icon or"ff57dbd3560a62e3e8c3bc3cdc8ced7c",128)
+loadImage(aq,"splashes",aE.splash or"a881cdad06203eeba7b9e29ec7226224",2048)
 end)
 local function dismiss()
-if aB then return end
-aB=true
+if az then return end
+az=true
 animate(aq,0.2,{ImageTransparency=1})
-animate(ap,0.2,{BackgroundTransparency=1})
-animate(ar,0.2,{GroupTransparency=1,Position=UDim2.new(0.5,0,0.5,16)})
+
+animate(ao,0.2,{GroupTransparency=1,Position=UDim2.new(0.5,0,0.5,16)})
 task.delay(0.21,function()
-ao:Disconnect()
-an:Destroy()
+an:Disconnect()
+am:Destroy()
 ai=nil
 end)
 end
 local function copyLink()
-if aB then return end
-aD=true
-ax.Visible=false
-aw.Visible=true
-local aE=setclipboard and pcall(setclipboard,aj)
-aw.Text=aE and"Convite copiado"or"discord.gg/"..ak
-if aE then task.delay(0.8,dismiss)end
+if az then return end
+aB=true
+aw.Visible=false
+av.Visible=true
+local aC=setclipboard and pcall(setclipboard,aj)
+av.Text=aC and"Convite copiado"or"discord.gg/"..ak
+if aC then task.delay(0.8,dismiss)end
 end
-aA.Activated:Connect(dismiss)
-az.Activated:Connect(copyLink)
-ay.Activated:Connect(function()
-if aB or aC then return end
-aC=true
-ay.Text="Abrindo Discord…"
-local aE=openInvite(ak)
-if aB or not ap.Parent then return end
-if aE then
+ay.Activated:Connect(dismiss)
+ax.Activated:Connect(function()
+if az or aA then return end
+aA=true
+ax.Text="Abrindo Discord…"
+local aC=openInvite(ak)
+if az or not am.Parent then return end
+if aC then
 dismiss()
 else
-aC=false
-ay.Text="Aceitar convite"
+aA=false
+ax.Text="Entrar na Suzuny"
 copyLink()
 end
 end)
