@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.66  |  2026-12-18  |  Roblox UI Library for scripts
+    v1.6.66  |  2026-12-19  |  Roblox UI Library for scripts
     
     Suzuny fork | CreateSuzunyWindow
     Sources: src/suzuny/ and src/Init.lua
@@ -28732,8 +28732,6 @@ CustomColor=type(ad.CustomColor)=="string"and ad.CustomColor:match"^#%x%x%x%x%x%
 MenuScale=percent(ad.MenuScale),
 IconSize=percent(ad.IconSize),
 ToggleKey=af.Name,
-OrbX=tonumber(ad.OrbX),
-OrbY=tonumber(ad.OrbY),
 }
 end
 
@@ -31133,190 +31131,194 @@ local ab=game:GetService"UserInputService"
 return function(ac)
 local ad,ae=ac.WindUI,ac.Window
 local af=ad.Creator.AddSignal
-local ag=Instance.new"ScreenGui"
-ag.Name="SuzunyOrb"
-ag.ResetOnSpawn=false
-ag.IgnoreGuiInset=true
-ag.DisplayOrder=9999
+local ag=ae.UIElements.Main
+local ah=Instance.new"ScreenGui"
+ah.Name="SuzunyOrb"
+ah.ResetOnSpawn=false
+ah.IgnoreGuiInset=true
+ah.ScreenInsets=Enum.ScreenInsets.None
+ah.DisplayOrder=9999
+ah.Parent=ad.ScreenGui.Parent
+local ai=46
 
-ag.Parent=ad.ScreenGui.Parent
+local aj=Instance.new"TextButton"
+aj.Name="SuzunyToggle"
+aj.Text=""
+aj.AutoButtonColor=false
+aj.BorderSizePixel=0
+aj.BackgroundColor3=Color3.fromRGB(12,14,22)
+aj.BackgroundTransparency=0.4
+aj.Active=true
+aj.AnchorPoint=Vector2.new(0.5,0.5)
+aj.Size=UDim2.fromOffset(ai,ai)
+aj.Parent=ah
 
-local ah,ai=0,0
-local aj=46
+local ak=Instance.new"UIScale"
+ak.Scale=1
+ak.Parent=aj
 
-local ak=Instance.new"TextButton"
-ak.Name="SuzunyToggle"
-ak.Text=""
-ak.AutoButtonColor=false
-ak.BorderSizePixel=0
-ak.BackgroundColor3=Color3.fromRGB(12,14,22)
-ak.BackgroundTransparency=0.4
-ak.Active=true
-ak.AnchorPoint=Vector2.new(0.5,0.5)
-ak.Size=UDim2.fromOffset(aj,aj)
-ak.Parent=ag
+local al=Instance.new"UICorner"
+al.CornerRadius=UDim.new(1,0)
+al.Parent=aj
 
-local al=Instance.new"UIScale"
-al.Scale=1
-al.Parent=ak
-
-local am=Instance.new"UICorner"
-am.CornerRadius=UDim.new(1,0)
-am.Parent=ak
-
-local an=Instance.new"UIStroke"
-an.Thickness=1.5
-an.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-an.Color=Color3.fromHex(ac.Theme.Accent)
-an.Transparency=0.28
-an.Parent=ak
-
-
-local ao=Instance.new"Frame"
-ao.Name="Gloss"
-ao.BackgroundColor3=Color3.fromRGB(255,255,255)
-ao.BackgroundTransparency=0.8
-ao.BorderSizePixel=0
-ao.AnchorPoint=Vector2.new(0.5,0)
-ao.Position=UDim2.new(0.5,0,0,2)
-ao.Size=UDim2.new(1,-14,0,1)
-ao.Parent=ak
-local ap=Instance.new"UICorner"
-ap.CornerRadius=UDim.new(1,0)
-ap.Parent=ao
+local am=Instance.new"UIStroke"
+am.Thickness=1.5
+am.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+am.Color=Color3.fromHex(ac.Theme.Accent)
+am.Transparency=0.28
+am.Parent=aj
 
 
-local aq=Instance.new"Frame"
-aq.Name="PulseRing"
-aq.BackgroundTransparency=1
-aq.BorderSizePixel=0
-aq.AnchorPoint=Vector2.new(0.5,0.5)
-aq.Position=UDim2.new(0.5,0,0.5,0)
-aq.Size=UDim2.new(1,8,1,8)
-aq.Parent=ak
-local ar=Instance.new"UICorner"
-ar.CornerRadius=UDim.new(1,0)
-ar.Parent=aq
-local as=Instance.new"UIStroke"
-as.Thickness=1.5
-as.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-as.Color=Color3.fromHex(ac.Theme.Accent)
-as.Transparency=1
-as.Parent=aq
-local at=Instance.new"UIScale"
-at.Scale=1
-at.Parent=aq
+local an=Instance.new"Frame"
+an.Name="Gloss"
+an.BackgroundColor3=Color3.fromRGB(255,255,255)
+an.BackgroundTransparency=0.8
+an.BorderSizePixel=0
+an.AnchorPoint=Vector2.new(0.5,0)
+an.Position=UDim2.new(0.5,0,0,2)
+an.Size=UDim2.new(1,-14,0,1)
+an.Parent=aj
+local ao=Instance.new"UICorner"
+ao.CornerRadius=UDim.new(1,0)
+ao.Parent=an
 
 
-local au=Instance.new"ImageLabel"
-au.Name="SuzunyS"
-au.BackgroundTransparency=1
-au.AnchorPoint=Vector2.new(0.5,0.5)
-au.Position=UDim2.new(0.5,0,0.5,0)
-au.Size=UDim2.fromOffset(24,24)
-au.Image=ac.Icon or""
-au.ImageColor3=Color3.new(1,1,1)
-au.Parent=ak
-local av=Instance.new"UIGradient"
-av.Rotation=45
-av.Color=ColorSequence.new(
+local ap=Instance.new"Frame"
+ap.Name="PulseRing"
+ap.BackgroundTransparency=1
+ap.BorderSizePixel=0
+ap.AnchorPoint=Vector2.new(0.5,0.5)
+ap.Position=UDim2.new(0.5,0,0.5,0)
+ap.Size=UDim2.new(1,8,1,8)
+ap.Parent=aj
+local aq=Instance.new"UICorner"
+aq.CornerRadius=UDim.new(1,0)
+aq.Parent=ap
+local ar=Instance.new"UIStroke"
+ar.Thickness=1.5
+ar.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ar.Color=Color3.fromHex(ac.Theme.Accent)
+ar.Transparency=1
+ar.Parent=ap
+local as=Instance.new"UIScale"
+as.Scale=1
+as.Parent=ap
+
+
+local at=Instance.new"ImageLabel"
+at.Name="SuzunyS"
+at.BackgroundTransparency=1
+at.AnchorPoint=Vector2.new(0.5,0.5)
+at.Position=UDim2.new(0.5,0,0.5,0)
+at.Size=UDim2.fromOffset(24,24)
+at.Image=ac.Icon or""
+at.ImageColor3=Color3.new(1,1,1)
+at.Parent=aj
+local au=Instance.new"UIGradient"
+au.Rotation=45
+au.Color=ColorSequence.new(
 Color3.fromHex(ac.Theme.LightColor),
 Color3.fromHex(ac.Theme.Accent)
 )
-av.Parent=au
+au.Parent=at
 
 
-local aw=Instance.new"Frame"
-aw.Name="StateDot"
-aw.AnchorPoint=Vector2.new(1,1)
-aw.Position=UDim2.new(1,1,1,1)
-aw.Size=UDim2.fromOffset(10,10)
-aw.BorderSizePixel=0
-aw.BackgroundColor3=Color3.fromHex(ac.Theme.Accent)
-aw.Parent=ak
-local ax=Instance.new"UICorner"
-ax.CornerRadius=UDim.new(1,0)
-ax.Parent=aw
-local ay=Instance.new"UIStroke"
-ay.Thickness=2
-ay.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-ay.Color=Color3.fromRGB(11,13,20)
-ay.Parent=aw
+local av=Instance.new"Frame"
+av.Name="StateDot"
+av.AnchorPoint=Vector2.new(1,1)
+av.Position=UDim2.new(1,1,1,1)
+av.Size=UDim2.fromOffset(10,10)
+av.BorderSizePixel=0
+av.BackgroundColor3=Color3.fromHex(ac.Theme.Accent)
+av.Parent=aj
+local aw=Instance.new"UICorner"
+aw.CornerRadius=UDim.new(1,0)
+aw.Parent=av
+local ax=Instance.new"UIStroke"
+ax.Thickness=2
+ax.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ax.Color=Color3.fromRGB(11,13,20)
+ax.Parent=av
 
-local az=ac.Settings.IconSize/100
-local aA={x=0,y=0}
+local ay={x=0,y=0}
+local az
+local aA,aB=true,true
 
-local function viewportSize()
-local aB=workspace.CurrentCamera
-return aB and aB.ViewportSize or Vector2.new(1280,720)
+local function clampOrbPosition(aC,aD)
+local aE=ah.AbsoluteSize
+local aF=aj.Size.X.Offset
+if aE.X<=0 or aE.Y<=0 then return end
+ay.x=math.clamp(aC,8,math.max(8,aE.X-aF-8))
+ay.y=math.clamp(aD,8,math.max(8,aE.Y-aF-8))
+aj.Position=UDim2.fromOffset(math.round(ay.x+aF/2),math.round(ay.y+aF/2))
 end
 
-local function applyOrbPosition()
-local aB=aj*az
-local aC=aA.x+aB/2
-local aD=aA.y+aB/2
-ak.Position=UDim2.fromOffset(math.floor(aC-ah+0.5),math.floor(aD-ai+0.5))
-end
-
-local function clampOrbPosition(aB,aC)
-local aD=viewportSize()
-local aE=aj*az
-local aF=math.max(8,aD.X-aE-8)
-local aG=math.max(8,aD.Y-aE-8)
-aA.x=math.clamp(aB,8,aF)
-aA.y=math.clamp(aC,8,aG)
-applyOrbPosition()
-end
-
-local aB
 local function reposition()
-local aC=ag.AbsolutePosition
-ah,ai=aC.X,aC.Y
-clampOrbPosition(aA.x,aA.y)
-end
-
-if ac.Settings.OrbX and ac.Settings.OrbY then
-clampOrbPosition(ac.Settings.OrbX,ac.Settings.OrbY)
-else
-clampOrbPosition(12,72)
-task.delay(0.95,function()
-if ad.Disposed or aB or ac.Settings.OrbX or ae.Closed then
+if ad.Disposed or az then return end
+if not aB or not aA then
+clampOrbPosition(ay.x,ay.y)
 return
 end
-local aC=ae.UIElements.Main.AbsolutePosition
-clampOrbPosition(aC.X-aj*az-10,aC.Y+10)
-end)
+local aC=ag.AbsolutePosition-ah.AbsolutePosition
+local aD=aj.Size.X.Offset
+local aE=10
+local aF,aG=aC.X-aD-aE,aC.Y+aE
+if aF<8 then
+local aH=aC.X+ag.AbsoluteSize.X+aE
+if aH+aD+8<=ah.AbsoluteSize.X then
+aF=aH
+elseif aC.Y>=aD+aE+8 then
+aF,aG=aC.X+aE,aC.Y-aD-aE
+else
+aF,aG=aC.X+aE,aC.Y+ag.AbsoluteSize.Y+aE
 end
-af(ag:GetPropertyChangedSignal"AbsoluteSize",reposition)
-af(ag:GetPropertyChangedSignal"AbsolutePosition",reposition)
+end
+clampOrbPosition(aF,aG)
+end
+
+local function followWindow()
+if aB and aA then reposition()end
+end
+af(ag:GetPropertyChangedSignal"AbsolutePosition",followWindow)
+af(ag:GetPropertyChangedSignal"AbsoluteSize",followWindow)
+af(ad.ScreenGui:GetPropertyChangedSignal"Parent",function()
+if ad.Disposed then return end
+ah.Parent=ad.ScreenGui.Parent
+reposition()
+end)
+af(ah:GetPropertyChangedSignal"AbsoluteSize",reposition)
+af(ah:GetPropertyChangedSignal"AbsolutePosition",reposition)
 
 
 local aC=TweenInfo.new(2.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out,-1)
-local aD=aa:Create(at,aC,{Scale=1.38})
-local aE=aa:Create(as,aC,{Transparency=1})
+local aD=aa:Create(as,aC,{Scale=1.38})
+local aE=aa:Create(ar,aC,{Transparency=1})
 local function stopPulse()
 aD:Cancel()
 aE:Cancel()
-at.Scale=0.95
-as.Transparency=1
+as.Scale=0.95
+ar.Transparency=1
 end
 ad:AddCleanup(function()
 stopPulse()
-ag:Destroy()
+ah:Destroy()
 end)
 
-local aF=true
-local function setOpen(aG)
+local function setOpen(aF)
 if ad.Disposed then
 return
 end
-aF=aG
+aA=aF
+ah.Enabled=true
+aj.Visible=true
 stopPulse()
-if aG then
-aw.BackgroundColor3=Color3.fromHex(ac.Theme.Accent)
+if aF then
+aB=true
+reposition()
+av.BackgroundColor3=Color3.fromHex(ac.Theme.Accent)
 else
-aw.BackgroundColor3=Color3.fromHex"#64748b"
-as.Transparency=0.25
+av.BackgroundColor3=Color3.fromHex"#64748b"
+ar.Transparency=0.25
 aD:Play()
 aE:Play()
 ac.Account.Close()
@@ -31326,73 +31328,69 @@ end
 ae:OnOpen(function()setOpen(true)end)
 ae:OnClose(function()setOpen(false)end)
 
-function ac.ResizeOrb(aG)
-local aH=math.clamp((tonumber(aG)or 100)/100,0.7,1.5)
-az=aH
-local aI=aj*aH
-ak.Size=UDim2.fromOffset(math.floor(aI+0.5),math.floor(aI+0.5))
-local aJ=math.floor(24*aH+0.5)
-au.Size=UDim2.fromOffset(aJ,aJ)
-local aK=math.floor(math.clamp(10*aH,7,14)+0.5)
-aw.Size=UDim2.fromOffset(aK,aK)
-clampOrbPosition(aA.x,aA.y)
+function ac.ResizeOrb(aF)
+local aG=math.clamp((tonumber(aF)or 100)/100,0.7,1.5)
+local aH=ai*aG
+aj.Size=UDim2.fromOffset(math.floor(aH+0.5),math.floor(aH+0.5))
+local aI=math.floor(24*aG+0.5)
+at.Size=UDim2.fromOffset(aI,aI)
+local aJ=math.floor(math.clamp(10*aG,7,14)+0.5)
+av.Size=UDim2.fromOffset(aJ,aJ)
+reposition()
 end
 
 ac.ResizeOrb(ac.Settings.IconSize)
 
 
 
-ak.InputBegan:Connect(function(aG)
-if aB then return end
+aj.InputBegan:Connect(function(aF)
+if az then return end
 if
-aG.UserInputType~=Enum.UserInputType.MouseButton1
-and aG.UserInputType~=Enum.UserInputType.Touch
+aF.UserInputType~=Enum.UserInputType.MouseButton1
+and aF.UserInputType~=Enum.UserInputType.Touch
 then
 return
 end
-aB={
-start=aG.Position,
-baseX=aA.x,
-baseY=aA.y,
+az={
+start=aF.Position,
+baseX=ay.x,
+baseY=ay.y,
 moved=false,
-input=aG,
+input=aF,
 }
-aa:Create(al,TweenInfo.new(0.12),{Scale=0.93}):Play()
+aa:Create(ak,TweenInfo.new(0.12),{Scale=0.93}):Play()
 end)
 
-af(ab.InputChanged,function(aG)
-if not aB then
+af(ab.InputChanged,function(aF)
+if not az then
 return
 end
-if aB.input.UserInputType==Enum.UserInputType.Touch then
-if aG~=aB.input then return end
-elseif aG.UserInputType~=Enum.UserInputType.MouseMovement then
+if az.input.UserInputType==Enum.UserInputType.Touch then
+if aF~=az.input then return end
+elseif aF.UserInputType~=Enum.UserInputType.MouseMovement then
 return
 end
-local aH=aG.Position-aB.start
-if not aB.moved and aH.Magnitude>6 then
-aB.moved=true
-aa:Create(al,TweenInfo.new(0.12),{Scale=1.04}):Play()
+local aG=aF.Position-az.start
+if not az.moved and aG.Magnitude>6 then
+az.moved=true
+aB=false
+aa:Create(ak,TweenInfo.new(0.12),{Scale=1.04}):Play()
 end
-if aB.moved then
-clampOrbPosition(aB.baseX+aH.X,aB.baseY+aH.Y)
+if az.moved then
+clampOrbPosition(az.baseX+aG.X,az.baseY+aG.Y)
 end
 end)
 
-af(ab.InputEnded,function(aG)
-if not aB or aG~=aB.input then
+af(ab.InputEnded,function(aF)
+if not az or aF~=az.input then
 return
 end
-local aH=aB.moved
-aB=nil
-aa:Create(al,TweenInfo.new(0.16),{Scale=1}):Play()
+local aG=az.moved
+az=nil
+aa:Create(ak,TweenInfo.new(0.16),{Scale=1}):Play()
 
-if aH then
-ac.Settings.OrbX=math.floor(aA.x)
-ac.Settings.OrbY=math.floor(aA.y)
-ac.SaveSettings()
-else
-if aF then
+if not aG then
+if aA then
 ae:Close()
 else
 ae:Open()
@@ -31400,27 +31398,27 @@ end
 end
 end)
 
-ak.MouseEnter:Connect(function()
-aa:Create(al,TweenInfo.new(0.16),{Scale=1.07}):Play()
+aj.MouseEnter:Connect(function()
+aa:Create(ak,TweenInfo.new(0.16),{Scale=1.07}):Play()
 end)
-ak.MouseLeave:Connect(function()
-if not aB then
-aa:Create(al,TweenInfo.new(0.16),{Scale=1}):Play()
+aj.MouseLeave:Connect(function()
+if not az then
+aa:Create(ak,TweenInfo.new(0.16),{Scale=1}):Play()
 end
 end)
 
-ac.OnTheme(function(aG)
-local aH=Color3.fromHex(aG.Accent)
-local aI=Color3.fromHex(aG.LightColor)
-an.Color=aH
-as.Color=aH
-av.Color=ColorSequence.new(aI,aH)
-if aF then
-aw.BackgroundColor3=aH
+ac.OnTheme(function(aF)
+local aG=Color3.fromHex(aF.Accent)
+local aH=Color3.fromHex(aF.LightColor)
+am.Color=aG
+ar.Color=aG
+au.Color=ColorSequence.new(aH,aG)
+if aA then
+av.BackgroundColor3=aG
 end
 end)
 
-reposition()
+setOpen(not ae.Closed)
 end end function a.L()
 
 
