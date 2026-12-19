@@ -31436,7 +31436,7 @@ return getcustomasset(ae)
 end
 
 local function count(ab)
-return(tostring(ab):reverse():gsub("(%d%d%d)","%1."):reverse():gsub("^%.",""))
+return(tostring(ab):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,",""))
 end
 
 local ab=game:GetService"TweenService"
@@ -31541,9 +31541,9 @@ animate(ao,0.34,{GroupTransparency=0,Position=UDim2.fromScale(0.5,0.5)})
 animate(au,0.46,{Size=ae(84,84),Rotation=0},0.04,Enum.EasingStyle.Back)
 animate(as,0.72,{Size=ae(180,180)},0.1)
 animate(at,0.72,{Transparency=1},0.1)
-label("Intro","Você foi convidado para entrar em",122,14,af)
+label("Intro","You've been invited to join",122,14,af)
 label("Server","Suzuny",152,20,af).Font=Enum.Font.GothamBold
-local av=label("Status","Comunidade do Discord",190,14,al)
+local av=label("Status","Discord community",190,14,al)
 local aw=make("Frame",ao,{
 Size=ae(330,26),Position=UDim2.new(0.5,0,0,190),AnchorPoint=ad,
 Visible=false,BackgroundTransparency=1,ZIndex=505,
@@ -31568,8 +31568,8 @@ aB.BackgroundColor3=aA
 animate(aB,0.3,{BackgroundTransparency=0},0.24)
 return aB
 end
-local ax=action("Join","Entrar na Suzuny",0,Color3.fromHex"5865f2")
-local ay=label("Close","Agora não",307,14,af,true)
+local ax=action("Join","Join Suzuny",0,Color3.fromHex"5865f2")
+local ay=label("Close","No, thanks",307,14,af,true)
 local az,aA=false,false
 local aB=false
 task.spawn(function()
@@ -31580,7 +31580,7 @@ if az or not am.Parent then return end
 local aE=aC and aD.guild or{}
 if aC and not aB and aD.approximate_presence_count and aD.approximate_member_count then
 metric(1,Color3.fromHex"59bf87",count(aD.approximate_presence_count).." online  ")
-metric(3,Color3.fromHex"dadbe1",count(aD.approximate_member_count).." membros")
+metric(3,Color3.fromHex"dadbe1",count(aD.approximate_member_count).." members")
 av.Visible=false
 aw.Visible=true
 end
@@ -31615,21 +31615,21 @@ aB=true
 aw.Visible=false
 av.Visible=true
 local aC=setclipboard and pcall(setclipboard,aj)
-av.Text=aC and"Convite copiado"or"discord.gg/"..ak
+av.Text=aC and"Invite copied"or"discord.gg/"..ak
 if aC then task.delay(0.8,dismiss)end
 end
 ay.Activated:Connect(dismiss)
 ax.Activated:Connect(function()
 if az or aA then return end
 aA=true
-ax.Text="Abrindo Discord…"
+ax.Text="Opening Discord…"
 local aC=openInvite(ak)
 if az or not am.Parent then return end
 if aC then
 dismiss()
 else
 aA=false
-ax.Text="Entrar na Suzuny"
+ax.Text="Join Suzuny"
 copyLink()
 end
 end)
