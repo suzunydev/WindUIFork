@@ -31421,6 +31421,225 @@ setOpen(not ae.Closed)
 end end function a.L()
 
 
+local aa=a.load'C'
+local function asset(ab,ac,ad)
+if not ac or not ac:match"^[%w_]+$"then return end
+local ae=aa.Assets.."/"..ab.."-"..ac..".png"
+aa.EnsureFolder(aa.Assets)
+if not isfile(ae)then
+local af="https://cdn.discordapp.com/"..ab.."/1449149654838153341/"..ac..".png?size="..ad
+local ag=game:HttpGet(af)
+if ag:sub(1,8)~="\137PNG\r\n\26\n"then return end
+writefile(ae,ag)
+end
+return getcustomasset(ae)
+end
+
+local function count(ab)
+return(tostring(ab):reverse():gsub("(%d%d%d)","%1."):reverse():gsub("^%.",""))
+end
+
+local ab=game:GetService"TweenService"
+local ac=game:GetService"HttpService"
+
+local function openInvite(ad)
+local ae=request or http_request or(http and http.request)
+if not ae then return false end
+local af,ag=pcall(ae,{
+Url="http://127.0.0.1:6463/rpc?v=1",
+Method="POST",
+Headers={["Content-Type"]="application/json",Origin="https://discord.com"},
+Body=ac:JSONEncode{
+cmd="INVITE_BROWSER",
+args={code=ad},
+nonce=ac:GenerateGUID(false),
+},
+})
+return af and ag and ag.StatusCode==200
+end
+
+local function make(ad,ae,af,ag)
+local ah=Instance.new(ad)
+for ai,aj in af do ah[ai]=aj end
+if ag then Instance.new("UICorner",ah).CornerRadius=UDim.new(0,ag)end
+ah.Parent=ae
+return ah
+end
+
+local function animate(ad,ae,af,ag,ah)
+local ai=ab:Create(ad,TweenInfo.new(ae,ah or Enum.EasingStyle.Quint,
+Enum.EasingDirection.Out,0,false,ag or 0),af)
+ai:Play()
+return ai
+end
+
+local ad=Vector2.new(0.5,0.5)
+local ae=UDim2.fromOffset
+local af=Color3.new(1,1,1)
+
+return function(ag)
+local ah=ag.WindUI.ScreenGui
+local ai
+function ag.ShowDiscordInvite(aj)
+local ak=aj:match"^https://discord%.com/invite/([%w_-]+)$"
+if not ak or ai or not ah.Parent then return end
+local al=Color3.fromHex(ag.Theme.Accent)
+local am=Color3.fromHex(ag.Theme.LightColor)
+local an=make("ScreenGui",ah.Parent,{
+Name="SuzunyDiscord",DisplayOrder=math.max(10000,ah.DisplayOrder),
+ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.None,
+})
+local ao=ah.Destroying:Once(function()an:Destroy()end)
+local ap=make("TextButton",an,{
+Name="SuzunyInvite",Text="",AutoButtonColor=false,ZIndex=500,
+Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromHex"000000",
+BackgroundTransparency=1,BorderSizePixel=0,
+})
+ai=ap
+local aq=make("ImageLabel",ap,{
+Name="Splash",BackgroundTransparency=1,ImageTransparency=1,
+Size=UDim2.fromScale(1.05,1.05),AnchorPoint=ad,
+Position=UDim2.fromScale(0.5,0.5),ScaleType=Enum.ScaleType.Crop,ZIndex=500,
+})
+local ar=make("CanvasGroup",ap,{
+Name="Card",Active=true,AnchorPoint=ad,ZIndex=501,
+Position=UDim2.new(0.5,0,0.5,22),Size=ae(480,306),
+BackgroundColor3=Color3.fromHex"202127",GroupTransparency=1,
+},14)
+local as=make("UIScale",ar,{})
+local function fit()
+as.Scale=math.min(1,ap.AbsoluteSize.X/512,ap.AbsoluteSize.Y/338)
+end
+fit()
+ap:GetPropertyChangedSignal"AbsoluteSize":Connect(fit)
+make("UIGradient",ar,{
+Rotation=90,Color=ColorSequence.new(Color3.fromHex"202127":Lerp(al,0.13),Color3.fromHex"202127"),
+})
+ar.BackgroundColor3=af
+local function label(at,au,av,aw,ax,ay,az)
+local aA=make(ay and"TextButton"or"TextLabel",ar,{
+Name=at,Text=au,AnchorPoint=ad,ZIndex=505,
+Position=UDim2.new(0.5,az or 0,0,av+10),Size=ae(304,30),
+BackgroundTransparency=1,TextColor3=ax,TextTransparency=1,
+Font=Enum.Font.GothamMedium,TextSize=aw,AutoLocalize=false,
+},12)
+animate(aA,0.34,{TextTransparency=0,Position=UDim2.new(0.5,az or 0,0,av)},av*0.001)
+return aA
+end
+local at=make("Frame",ar,{
+AnchorPoint=ad,Position=UDim2.new(0.5,0,0,58),ZIndex=502,
+Size=ae(46,46),BackgroundTransparency=1,
+},128)
+local au=make("UIStroke",at,{Color=am,Thickness=2})
+local av=make("ImageLabel",ar,{
+Name="Mark",Image=ag.Icon or"",ImageColor3=am,
+AnchorPoint=ad,Position=at.Position,ZIndex=503,
+Size=ae(12,12),Rotation=-32,BackgroundTransparency=1,
+})
+animate(ap,0.25,{BackgroundTransparency=0})
+animate(ar,0.34,{GroupTransparency=0,Position=UDim2.fromScale(0.5,0.5)})
+animate(av,0.46,{Size=ae(60,60),Rotation=0},0.04,Enum.EasingStyle.Back)
+animate(at,0.72,{Size=ae(180,180)},0.1)
+animate(au,0.72,{Transparency=1},0.1)
+label("Intro","Você recebeu um convite para entrar em",112,15,af)
+label("Server","Suzuny",146,24,af).Font=Enum.Font.GothamBold
+local aw=label("Status","Comunidade do Discord",181,14,am)
+local ax=make("Frame",ar,{
+Size=ae(440,26),Position=UDim2.new(0.5,0,0,181),AnchorPoint=ad,
+Visible=false,BackgroundTransparency=1,ZIndex=505,
+})
+make("UIListLayout",ax,{
+FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Center,
+VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,7),
+SortOrder=Enum.SortOrder.LayoutOrder,
+})
+local function metric(ay,az,aA)
+make("Frame",ax,{Size=ae(10,10),BackgroundColor3=az,LayoutOrder=ay,ZIndex=506},5)
+make("TextLabel",ax,{
+Text=aA,TextSize=14,TextColor3=af,Font=Enum.Font.GothamMedium,
+BackgroundTransparency=1,AutomaticSize=Enum.AutomaticSize.X,
+Size=ae(0,22),LayoutOrder=ay+1,ZIndex=506,
+})
+end
+local function action(ay,az,aA,aB)
+local aC=label(ay,az,251,15,af,true,aA)
+aC.Size=ae(205,46)
+aC.BackgroundColor3=aB
+animate(aC,0.3,{BackgroundTransparency=0},0.24)
+return aC
+end
+local ay=action("Join","Aceitar convite",-108,Color3.fromHex"5865f2")
+local az=action("Copy","Copiar link",108,Color3.fromHex"383940")
+local aA=label("Close","×",25,24,af,true,215)
+aA.Size=ae(40,40)
+local aB,aC=false,false
+local aD=false
+task.spawn(function()
+local aE,aF=pcall(function()
+return ac:JSONDecode(game:HttpGet("https://discord.com/api/v10/invites/"..ak.."?with_counts=true",true))
+end)
+if aB or not ap.Parent then return end
+local aG=aE and aF.guild or{}
+if aE and not aD and aF.approximate_presence_count and aF.approximate_member_count then
+metric(1,Color3.fromHex"59bf87",count(aF.approximate_presence_count).." online  ")
+metric(3,Color3.fromHex"dadbe1",count(aF.approximate_member_count).." membros")
+aw.Visible=false
+ax.Visible=true
+end
+local function loadImage(aH,aI,aJ,aK)
+local aL,aM=pcall(asset,aI,aJ,aK)
+if not aL or not aM or aB or not ap.Parent then return end
+aH.Image=aM
+aH.ImageColor3=af
+if aH==aq then
+animate(aH,0.5,{ImageTransparency=0})
+animate(aH,1.15,{Size=UDim2.fromScale(1,1)})
+end
+end
+task.spawn(loadImage,av,"icons",aG.icon or"ff57dbd3560a62e3e8c3bc3cdc8ced7c",128)
+loadImage(aq,"splashes",aG.splash or"a881cdad06203eeba7b9e29ec7226224",2048)
+end)
+local function dismiss()
+if aB then return end
+aB=true
+animate(aq,0.2,{ImageTransparency=1})
+animate(ap,0.2,{BackgroundTransparency=1})
+animate(ar,0.2,{GroupTransparency=1,Position=UDim2.new(0.5,0,0.5,16)})
+task.delay(0.21,function()
+ao:Disconnect()
+an:Destroy()
+ai=nil
+end)
+end
+local function copyLink()
+if aB then return end
+aD=true
+ax.Visible=false
+aw.Visible=true
+local aE=setclipboard and pcall(setclipboard,aj)
+aw.Text=aE and"Convite copiado"or"discord.gg/"..ak
+if aE then task.delay(0.8,dismiss)end
+end
+aA.Activated:Connect(dismiss)
+az.Activated:Connect(copyLink)
+ay.Activated:Connect(function()
+if aB or aC then return end
+aC=true
+ay.Text="Abrindo Discord…"
+local aE=openInvite(ak)
+if aB or not ap.Parent then return end
+if aE then
+dismiss()
+else
+aC=false
+ay.Text="Aceitar convite"
+copyLink()
+end
+end)
+end
+end end function a.M()
+
+
 return function(aa,ab)
 local ac=aa.Window.ConfigManager
 local ad=aa.Notify
@@ -31534,7 +31753,7 @@ ad("Configs","Could not load '"..am.."'.","Warning")
 end
 end
 end
-end end function a.M()
+end end function a.N()
 
 local aa=a.load'C'
 local ab=a.load'D'
@@ -31545,50 +31764,51 @@ local af=a.load'H'
 local ag=a.load'J'
 local ah=a.load'K'
 local ai=a.load'L'
+local aj=a.load'M'
 
-return function(aj,ak)
-local al={
-WindUI=aj,
+return function(ak,al)
+local am={
+WindUI=ak,
 Assets=ab(),
 Settings=nil,
 Theme=nil,
 Account=nil,
 FitWindow=nil,
 }
-al.Icon=al.Assets.Icon
-al.AccessLabel=(ak.Access=="Premium"or ak.Access=="FreePremium")and ak.Access or"KeyLess"
-ac(al)
-ad(al)
+am.Icon=am.Assets.Icon
+am.AccessLabel=(al.Access=="Premium"or al.Access=="FreePremium")and al.Access or"KeyLess"
+ac(am)
+ad(am)
 
-function al.Notify(am,an,ao)
-local ap="solar:info-circle-bold"
-if ao=="Success"then
-ap="solar:shield-check-bold"
-elseif ao=="Warning"or ao=="Error"then
-ap="solar:danger-triangle-bold"
+function am.Notify(an,ao,ap)
+local aq="solar:info-circle-bold"
+if ap=="Success"then
+aq="solar:shield-check-bold"
+elseif ap=="Warning"or ap=="Error"then
+aq="solar:danger-triangle-bold"
 end
 
 pcall(function()
-aj:Notify{
-Title=tostring(am),
-Content=an,
-Icon=ap,
+ak:Notify{
+Title=tostring(an),
+Content=ao,
+Icon=aq,
 Duration=3,
 }
 end)
 end
 
-local am=aj:CreateWindow{
+local an=ak:CreateWindow{
 Title="SUZUNY",
-Author=ak.GameName or game.Name,
-Icon=al.Icon,
+Author=al.GameName or game.Name,
+Icon=am.Icon,
 IconSize=32,
 Folder=aa.Folder,
 Size=UDim2.fromOffset(624,456),
 MinSize=Vector2.new(480,340),
 MaxSize=Vector2.new(860,620),
-ToggleKey=Enum.KeyCode[al.Settings.ToggleKey],
-Theme=aj:GetCurrentTheme(),
+ToggleKey=Enum.KeyCode[am.Settings.ToggleKey],
+Theme=ak:GetCurrentTheme(),
 SideBarWidth=176,
 Glass=true,
 GlassBrandWidth=44,
@@ -31597,30 +31817,31 @@ AutoScale=false,
 Topbar={Height=72,ButtonsType="Default",CustomLayout=true},
 User={
 Enabled=true,
-Image=al.Assets.Avatar,
+Image=am.Assets.Avatar,
 Callback=function()
-if al.Account then al.Account.Toggle()end
+if am.Account then am.Account.Toggle()end
 end,
 },
 OpenButton={Enabled=false},
 }
-al.Window=am
-local an=aj.ScreenGui.AbsolutePosition.Y
-if an<0 then
-am.UIElements.Main.Position=UDim2.new(0.5,0,0.5,-an)
+am.Window=an
+local ao=ak.ScreenGui.AbsolutePosition.Y
+if ao<0 then
+an.UIElements.Main.Position=UDim2.new(0.5,0,0.5,-ao)
 end
-ae(al)
-af(al)
-al.Account=ag(al)
-ah(al)
-function al.BindConfigs(ao)
-ai(al,ao)
+ae(am)
+af(am)
+am.Account=ag(am)
+ah(am)
+ai(am)
+function am.BindConfigs(ap)
+aj(am,ap)
 end
-al.FitWindow()
-aj.Creator.AddSignal(am.UIElements.Main:GetPropertyChangedSignal"Size",al.FitWindow)
-aj.Creator.AddSignal(aj.ScreenGui:GetPropertyChangedSignal"AbsoluteSize",al.FitWindow)
-return al
-end end function a.N()
+am.FitWindow()
+ak.Creator.AddSignal(an.UIElements.Main:GetPropertyChangedSignal"Size",am.FitWindow)
+ak.Creator.AddSignal(ak.ScreenGui:GetPropertyChangedSignal"AbsoluteSize",am.FitWindow)
+return am
+end end function a.O()
 
 local aa={}
 
@@ -31712,7 +31933,7 @@ an,
 return ao
 end
 
-return aa end function a.O()
+return aa end function a.P()
 
 local aa={}
 
@@ -31861,7 +32082,7 @@ UpdateVisuals()
 return ak
 end
 
-return aa end function a.P()
+return aa end function a.Q()
 
 local aa={}
 
@@ -32033,7 +32254,7 @@ end
 return ah
 end
 
-return aa end function a.Q()
+return aa end function a.R()
 
 local aa=(cloneref or clonereference or function(aa)return aa end)
 
@@ -32424,7 +32645,7 @@ function ae.GetConfig(af,ag)
 return ae.Configs[ag]
 end
 
-return ae end function a.R()
+return ae end function a.S()
 
 local aa={}
 
@@ -32711,7 +32932,7 @@ end
 
 
 
-return aa end function a.S()
+return aa end function a.T()
 local aa={}
 
 local ab=a.load'j'
@@ -32873,7 +33094,7 @@ end
 
 
 
-return aa end function a.T()
+return aa end function a.U()
 game:GetService"ReplicatedStorage"
 local aa=a.load'j'
 local ab=aa.New
@@ -32886,7 +33107,7 @@ end)
 
 ae(game:GetService"UserInputService")
 
-local af=a.load'P'
+local af=a.load'Q'
 
 local function Color3ToHSB(ag)
 local ah,ai,aj=ag.R,ag.G,ag.B
@@ -33590,7 +33811,7 @@ end
 
 
 return ah
-end end function a.U()
+end end function a.V()
 
 local aa=a.load'j'
 local ab=aa.New
@@ -33612,7 +33833,7 @@ Desc=af.Desc or nil,
 
 Locked=af.Locked or false,
 }
-local ah=a.load'T'(af)
+local ah=a.load'U'(af)
 
 ag.ParagraphFrame=ah
 if af.Buttons and#af.Buttons>0 then
@@ -33647,7 +33868,7 @@ end
 return ag.__type,ag
 end
 
-return ac end function a.V()
+return ac end function a.W()
 
 local aa=a.load'j'local ab=
 aa.New
@@ -33673,7 +33894,7 @@ UIElements={},
 
 local ag=true
 
-af.ButtonFrame=a.load'T'{
+af.ButtonFrame=a.load'U'{
 Title=af.Title,
 Desc=af.Desc,
 Parent=ae.Parent,
@@ -33766,7 +33987,7 @@ end)
 return af.__type,af
 end
 
-return ac end function a.W()
+return ac end function a.X()
 
 local aa={}
 
@@ -34175,7 +34396,7 @@ end
 return aq,am
 end
 
-return aa end function a.X()
+return aa end function a.Y()
 
 local aa={}
 
@@ -34276,13 +34497,13 @@ return an,ak
 end
 
 
-return aa end function a.Y()
+return aa end function a.Z()
 local aa=a.load'j'local ab=
 aa.New local ac=
 aa.Tween
 
-local ad=a.load'W'.New
-local ae=a.load'X'.New
+local ad=a.load'X'.New
+local ae=a.load'Y'.New
 
 local af={}
 
@@ -34300,7 +34521,7 @@ Type=ah.Type or"Toggle",
 Callback=ah.Callback or function()end,
 UIElements={},
 }
-ai.ToggleFrame=a.load'T'{
+ai.ToggleFrame=a.load'U'{
 Title=ai.Title,
 Desc=ai.Desc,
 
@@ -34419,7 +34640,7 @@ end
 return ai.__type,ai
 end
 
-return af end function a.Z()
+return af end function a._()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -34526,7 +34747,7 @@ au.Size=UDim2.new(0,al.IconSize,0,al.IconSize)
 av=av+al.IconSize-2
 end
 end
-al.SliderFrame=a.load'T'{
+al.SliderFrame=a.load'U'{
 Title=al.Title,
 Desc=al.Desc,
 Parent=ak.Parent,
@@ -34620,7 +34841,7 @@ Visible=al.IsTextbox,
 
 local aw
 if al.IsTooltip then
-aw=a.load'S'.New(
+aw=a.load'T'.New(
 ao,
 al.UIElements.SliderIcon.Frame.Thumb,
 true,
@@ -34821,7 +35042,7 @@ end)
 return al.__type,al
 end
 
-return ah end function a._()
+return ah end function a.aa()
 
 local aa=a.load'j'
 local ac=aa.New
@@ -34927,7 +35148,7 @@ end
 return tostring(math.floor(ar+0.5)).."%"
 end
 
-ao.ProgressBarFrame=a.load'T'{
+ao.ProgressBarFrame=a.load'U'{
 Title=ao.Title,
 Desc=ao.Desc,
 Parent=ag.Parent,
@@ -35100,7 +35321,7 @@ Update(ao.Value.Default,true)
 return ao.__type,ao
 end
 
-return ae end function a.aa()
+return ae end function a.ab()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -35117,7 +35338,7 @@ UICorner=6,
 UIPadding=8,
 }
 
-local ah=a.load'N'.New
+local ah=a.load'O'.New
 
 function ag.New(ai,aj)
 local function NormalizeKeyCode(ak)
@@ -35153,7 +35374,7 @@ table.insert(al,Enum.KeyCode[NormalizeKeyCode"Escape"])
 
 local am=true
 
-ak.KeybindFrame=a.load'T'{
+ak.KeybindFrame=a.load'U'{
 Title=ak.Title,
 Desc=ak.Desc,
 Parent=aj.Parent,
@@ -35298,7 +35519,7 @@ end)
 return ak.__type,ak
 end
 
-return ag end function a.ab()
+return ag end function a.ac()
 
 local aa=a.load'j'local ac=
 aa.New local ad=
@@ -35332,7 +35553,7 @@ Width=150,
 
 local ak=true
 
-aj.InputFrame=a.load'T'{
+aj.InputFrame=a.load'U'{
 Title=aj.Title,
 Desc=aj.Desc,
 Parent=ai.Parent,
@@ -35408,7 +35629,7 @@ end
 return aj.__type,aj
 end
 
-return ae end function a.ac()
+return ae end function a.ad()
 
 local aa=a.load'j'
 local ae=aa.New
@@ -35436,7 +35657,7 @@ ai
 return"Divider",{__type="Divider",ElementFrame=aj}
 end
 
-return af end function a.ad()
+return af end function a.ae()
 local aa={}
 
 local ae=(cloneref or clonereference or function(ae)
@@ -35985,7 +36206,7 @@ end
 
 RecalculateCanvasSize()
 RecalculateListSize()
-else a.load'ac'
+else a.load'ad'
 :New{Parent=ap.UIElements.Menu.Frame.ScrollingFrame}
 end
 end
@@ -36131,7 +36352,7 @@ UpdatePosition
 return as
 end
 
-return aa end function a.ae()
+return aa end function a.af()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -36145,9 +36366,9 @@ local af=a.load'j'
 local ag=af.New local ah=
 af.Tween
 
-local ai=a.load'N'.New local aj=a.load't'
+local ai=a.load'O'.New local aj=a.load't'
 .New
-local ak=a.load'ad'.New local al=
+local ak=a.load'ae'.New local al=
 
 workspace.CurrentCamera
 
@@ -36191,7 +36412,7 @@ if ap.Values and typeof(ap.Value)=="number"then
 ap.Value=ap.Values[ap.Value]
 end
 
-ap.DropdownFrame=a.load'T'{
+ap.DropdownFrame=a.load'U'{
 Title=ap.Title,
 Desc=ap.Desc,
 Parent=ao.Parent,
@@ -36265,7 +36486,7 @@ end
 return ap.__type,ap
 end
 
-return am end function a.af()
+return am end function a.ag()
 
 
 
@@ -36514,7 +36735,7 @@ end
 return table.concat(at)
 end
 
-return aa end function a.ag()
+return aa end function a.ah()
 
 local aa={}
 
@@ -36522,7 +36743,7 @@ local af=a.load'j'
 local ag=af.New
 local ai=af.Tween
 
-local ak=a.load'af'
+local ak=a.load'ag'
 
 function aa.New(al,am,an,ao,ap)
 local aq={
@@ -36758,13 +36979,13 @@ end
 return aq
 end
 
-return aa end function a.ah()
+return aa end function a.ai()
 
 local aa=a.load'j'local af=
 aa.New
 
 
-local ag=a.load'ag'
+local ag=a.load'ah'
 
 local ai={}
 
@@ -36860,7 +37081,7 @@ am.ElementFrame=ao.CodeFrame
 return am.__type,am
 end
 
-return ai end function a.ai()
+return ai end function a.aj()
 
 local aa=a.load'j'
 local af=aa.New local ag=
@@ -37657,7 +37878,7 @@ local ax=true
 
 
 
-aw.ColorpickerFrame=a.load'T'{
+aw.ColorpickerFrame=a.load'U'{
 Title=aw.Title,
 Desc=aw.Desc,
 Parent=av.Parent,
@@ -37735,7 +37956,7 @@ end)
 return aw.__type,aw
 end
 
-return as end function a.aj()
+return as end function a.ak()
 
 local aa=a.load'j'
 local af=aa.New
@@ -38058,7 +38279,7 @@ end)
 return an.__type,an
 end
 
-return ak end function a.ak()
+return ak end function a.al()
 
 local aa=a.load'j'
 local af=aa.New
@@ -38075,7 +38296,7 @@ BackgroundTransparency=1,
 return"Space",{__type="Space",ElementFrame=am}
 end
 
-return ai end function a.al()
+return ai end function a.am()
 local aa=a.load'j'
 local af=aa.New
 
@@ -38144,7 +38365,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.am()
+return ai end function a.an()
 local aa=a.load'j'
 local af=aa.New
 
@@ -38229,7 +38450,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.an()
+return ai end function a.ao()
 local aa=a.load'j'
 local af=aa.New
 
@@ -38329,7 +38550,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.ao()
+return ai end function a.ap()
 
 local aa=a.load'j'
 local af=aa.New
@@ -38416,7 +38637,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.ap()
+return ai end function a.aq()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -38652,28 +38873,28 @@ ao.Main=at
 return ao.__type,ao
 end
 
-return al end function a.aq()
+return al end function a.ar()
 
 return{
 Elements={
-Paragraph=a.load'U',
-Button=a.load'V',
-Toggle=a.load'Y',
-Slider=a.load'Z',
-ProgressBar=a.load'_',
-Keybind=a.load'aa',
-Input=a.load'ab',
-Dropdown=a.load'ae',
-Code=a.load'ah',
-Colorpicker=a.load'ai',
-Section=a.load'aj',
-Divider=a.load'ac',
-Space=a.load'ak',
-Image=a.load'al',
-Group=a.load'am',
-HStack=a.load'an',
-VStack=a.load'ao',
-Viewport=a.load'ap',
+Paragraph=a.load'V',
+Button=a.load'W',
+Toggle=a.load'Z',
+Slider=a.load'_',
+ProgressBar=a.load'aa',
+Keybind=a.load'ab',
+Input=a.load'ac',
+Dropdown=a.load'af',
+Code=a.load'ai',
+Colorpicker=a.load'aj',
+Section=a.load'ak',
+Divider=a.load'ad',
+Space=a.load'al',
+Image=a.load'am',
+Group=a.load'an',
+HStack=a.load'ao',
+VStack=a.load'ap',
+Viewport=a.load'aq',
 
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
@@ -38802,7 +39023,7 @@ end
 end
 end
 end,
-}end function a.ar()
+}end function a.as()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -38816,8 +39037,8 @@ local ai=af.LocalPlayer:GetMouse()
 local ak=a.load'j'
 local al=ak.New
 
-local am=a.load'S'.New
-local an=a.load'O'.New
+local am=a.load'T'.New
+local an=a.load'P'.New
 
 
 
@@ -39258,7 +39479,7 @@ end
 
 
 
-local aA=a.load'aq'
+local aA=a.load'ar'
 
 aA.Load(
 ar,
@@ -39449,7 +39670,7 @@ ao.OnChangeFunc(aq)
 end
 end
 
-return ao end function a.as()
+return ao end function a.at()
 
 local aa={}
 
@@ -39458,7 +39679,7 @@ local af=a.load'j'
 local ai=af.New
 local ak=af.Tween
 
-local al=a.load'ar'
+local al=a.load'as'
 
 function aa.New(am,an,ao,ap,aq)
 local ar={
@@ -39628,7 +39849,7 @@ return ar
 end
 
 
-return aa end function a.at()
+return aa end function a.au()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -39641,7 +39862,7 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 ProgressBar="chart-bar",
-}end function a.au()
+}end function a.av()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -39666,7 +39887,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.load'at',
+Icons=a.load'au',
 }
 
 local aq=ak("TextBox",{
@@ -40184,7 +40405,7 @@ end)
 return ap
 end
 
-return af end function a.av()
+return af end function a.aw()
 
 
 
@@ -40205,12 +40426,12 @@ local ao=an.New
 local ap=an.Tween
 
 
-local aq=a.load'N'.New
+local aq=a.load'O'.New
 local ar=a.load's'.New
-local as=a.load'O'.New
-local at=a.load'P'
+local as=a.load'P'.New
+local at=a.load'Q'
 
-local au=a.load'Q'
+local au=a.load'R'
 
 
 
@@ -41319,7 +41540,7 @@ end
 
 
 
-aw.OpenButtonMain=a.load'R'.New(aw)
+aw.OpenButtonMain=a.load'S'.New(aw)
 
 task.spawn(function()
 if aw.Icon then
@@ -41887,8 +42108,8 @@ if aw.OpenButton and typeof(aw.OpenButton)=="table"then
 aw:EditOpenButton(aw.OpenButton)
 end
 
-local l=a.load'ar'
-local m=a.load'as'
+local l=a.load'as'
+local m=a.load'at'
 local p=l.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 p:OnChange(function(r)
 aw.CurrentTab=r
@@ -42349,7 +42570,7 @@ end)
 
 
 if not aw.HideSearchBar then
-local C=a.load'au'
+local C=a.load'av'
 local F=false
 
 
@@ -42887,12 +43108,12 @@ af:SetTheme"Dark"
 af:SetLanguage(av.Language)
 
 function af.CreateSuzunyWindow(aC,aD)
-local aE=a.load'M'
+local aE=a.load'N'
 return aE(aC,aD or{})
 end
 
 function af.CreateWindow(aC,aD)
-local aE=a.load'av'
+local aE=a.load'aw'
 
 if not an:IsStudio()and writefile and isfolder and makefolder then
 for aF,aG in ipairs{"WindUI",aD.Folder or aD.Title}do
